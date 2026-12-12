@@ -14,8 +14,12 @@
 - **Native GNOME Shell Extension (`vento-widget@vento.app`)**
   - Renders the same active-city card and `MON–SUN` strip natively inside GNOME Shell (`45–50`), reading decrypted widget payloads strictly in memory via `vento --widget-payload` with persistent 5-minute day-reset state.
 - **Corner World Map, Interactive 3D Globe & City Side-Facts**
-  - Both the Dashboard **Corner World Map** and the full **Interactive 3D Globe** view render bundled local coastlines and international borders (`world_geo.js`) with zoom (`1.0×`–`4.5×`) that progressively reveals **54+ global cities** across Tier 1 (`>= 1.0×`), Tier 2 (`>= 1.55×`), and Tier 3 (`>= 2.3×`).
+  - Both the Dashboard **Corner World Map** and the full **Interactive 3D Globe** view render bundled local coastlines and international borders (`world_geo.js`) with smooth cursor-anchored wheel zoom, drag inertia, double-click zoom (`1.0×`–`4.5×`), and progressive city pin reveal across **54+ global cities** (Tier 1 `>= 1.0×`, Tier 2 `>= 1.55×`, Tier 3 `>= 2.3×`).
   - Clicking any city pin switches the active forecast location and opens the **City Side-Facts** panel showing a bundled CC0 landmark illustration, its source attribution directly beneath the picture, city name, country & continent, and area/population.
+- **Streamlined Toolbar & Clickable Search**
+  - Minimalist header bar with a live city search input and clickable search icon (submits active query or opens quick Tier-1 city suggestions when empty), `°C / °F` switcher, and Settings shortcut.
+- **Redesigned Liquid Glass Settings & Direct API Verification**
+  - Dedicated 4-card Settings view (**Units & Display**, **Weather Data & Live API**, **Local Security & Encrypted Vault**, **Widget & Behavior**) with direct clickable verification links to [Open-Meteo](https://open-meteo.com/) and the live Forecast & Air Quality API endpoints.
 - **Live 24h Telemetry Charts**
   - Dedicated **Charts & 24h Telemetry** view renders three live SVG charts from hourly Open-Meteo data:
     1. Temperature, Feels-Like & Precipitation Probability

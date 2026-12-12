@@ -31,6 +31,7 @@
   let prevMx = 0;
   let prevMy = 0;
   let mapScreenPins = [];
+  let hoveredMapCity = null;
 
   // Interactive 3D Globe state
   let globeYaw = 0.12;
@@ -38,11 +39,15 @@
   let targetYaw = 0.12;
   let targetPitch = 0.42;
   let globeZoom = 1.0;
+  let targetGlobeZoom = 1.0;
+  let velYaw = 0;
+  let velPitch = 0;
   let draggingGlobe = false;
   let globeDragMoved = false;
   let prevGx = 0;
   let prevGy = 0;
   let globeScreenPins = [];
+  let hoveredGlobeCity = null;
 
   // Live 24h Charts interactive state
   let scrubHourIndex = 0;
@@ -689,24 +694,28 @@
       if (pt.x < -8 || pt.x > W + 8 || pt.y < -8 || pt.y > H + 8) continue;
 
       const isSel = Math.abs(city.latitude - activeLat) <= 0.35 && Math.abs(city.longitude - activeLon) <= 0.35;
+      const isHov = hoveredMapCity && hoveredMapCity.name === city.name && Math.abs(hoveredMapCity.latitude - city.latitude) < 0.01;
       mapScreenPins.push({ x: pt.x, y: pt.y, city });
 
-      if (isSel) {
+      if (isSel || isHov) {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(125, 211, 252, 0.34)";
+        ctx.arc(pt.x, pt.y, isSel ? 8.0 : 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? "rgba(125, 211, 252, 0.38)" : "rgba(253, 230, 138, 0.32)";
         ctx.fill();
       }
 
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, isSel ? 3.5 : (city.tier === 1 ? 2.5 : 2.0), 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, isSel ? 4.0 : (isHov ? 3.8 : (city.tier === 1 ? 3.1 : 2.4)), 0, Math.PI * 2);
       ctx.fillStyle = isSel ? "#ffffff" : (city.tier === 1 ? "#fde68a" : "#7dd3fc");
       ctx.fill();
+      ctx.strokeStyle = "rgba(8, 12, 20, 0.85)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
 
-      if (isSel || mapZoom >= 2.2) {
-        ctx.font = isSel ? "600 9.5px Inter, sans-serif" : "500 8.5px Inter, sans-serif";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-        ctx.fillText(city.name, pt.x + 5, pt.y + 3);
+      if (isSel || isHov || (city.tier === 1 && mapZoom >= 1.55) || mapZoom >= 2.2) {
+        ctx.font = isSel || isHov ? "600 9.5px Inter, sans-serif" : "500 8.5px Inter, sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.fillText(city.name, pt.x + 5.5, pt.y + 3);
       }
     }
   }
@@ -885,27 +894,28 @@
       if (Math.hypot(p.x - cx, p.y - cy) > R - 2) continue;
 
       const isSel = Math.abs(city.latitude - activeLat) <= 0.35 && Math.abs(city.longitude - activeLon) <= 0.35;
+      const isHov = hoveredGlobeCity && hoveredGlobeCity.name === city.name && Math.abs(hoveredGlobeCity.latitude - city.latitude) < 0.01;
       globeScreenPins.push({ x: p.x, y: p.y, city });
 
-      if (isSel) {
+      if (isSel || isHov) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(125, 211, 252, 0.35)";
+        ctx.arc(p.x, p.y, isSel ? 12 : 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? "rgba(125, 211, 252, 0.38)" : "rgba(253, 230, 138, 0.32)";
         ctx.fill();
       }
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, isSel ? 4.8 : (city.tier === 1 ? 3.8 : 3.0), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, isSel ? 5.2 : (isHov ? 4.8 : (city.tier === 1 ? 4.0 : 3.2)), 0, Math.PI * 2);
       ctx.fillStyle = isSel ? "#ffffff" : (city.tier === 1 ? "#fde68a" : "#7dd3fc");
       ctx.fill();
-      ctx.strokeStyle = "rgba(10, 15, 24, 0.85)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(10, 15, 24, 0.88)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      if (isSel || city.tier === 1 || globeZoom >= 1.8) {
-        ctx.font = isSel ? "600 11.5px Inter, sans-serif" : "500 10.5px Inter, sans-serif";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.fillText(city.name, p.x + 7, p.y + 4);
+      if (isSel || isHov || city.tier === 1 || globeZoom >= 1.75) {
+        ctx.font = isSel || isHov ? "600 12px Inter, sans-serif" : "500 10.5px Inter, sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.fillText(city.name, p.x + 7.5, p.y + 4);
       }
     }
 
@@ -923,12 +933,27 @@
     const tick = () => {
       if (activeView === "globe" && state && !state.locked) {
         if (!draggingGlobe) {
-          const dyaw = targetYaw - globeYaw;
-          const dpitch = targetPitch - globePitch;
-          if (Math.abs(dyaw) > 0.001 || Math.abs(dpitch) > 0.001) {
-            globeYaw += dyaw * 0.12;
-            globePitch += dpitch * 0.12;
+          if (Math.abs(velYaw) > 0.0002 || Math.abs(velPitch) > 0.0002) {
+            globeYaw += velYaw;
+            globePitch = Math.max(-1.25, Math.min(1.25, globePitch + velPitch));
+            targetYaw = globeYaw;
+            targetPitch = globePitch;
+            velYaw *= 0.88;
+            velPitch *= 0.88;
+          } else {
+            const dyaw = targetYaw - globeYaw;
+            const dpitch = targetPitch - globePitch;
+            if (Math.abs(dyaw) > 0.001 || Math.abs(dpitch) > 0.001) {
+              globeYaw += dyaw * 0.14;
+              globePitch += dpitch * 0.14;
+            }
           }
+        }
+        const dz = targetGlobeZoom - globeZoom;
+        if (Math.abs(dz) > 0.002) {
+          globeZoom += dz * 0.18;
+        } else {
+          globeZoom = targetGlobeZoom;
         }
         renderGlobe3D();
       }
@@ -1444,10 +1469,13 @@
     document.getElementById("hero-high-pill").textContent = `H  ${dispHigh}°`;
     document.getElementById("hero-low-pill").textContent = `L  ${dispLow}°`;
 
-    document.getElementById("notif-body").textContent =
-      cur.aqiStep >= 3
-        ? `Air quality is ${cur.aqiLevel} (EAQI ${cur.aqiScore}). Limit prolonged outdoor exertion.`
-        : `${dispLabel} in ${loc.name}. Air quality is ${cur.aqiLevel} (EAQI ${cur.aqiScore}).`;
+    const notifBodyEl = document.getElementById("notif-body");
+    if (notifBodyEl) {
+      notifBodyEl.textContent =
+        cur.aqiStep >= 3
+          ? `Air quality is ${cur.aqiLevel} (EAQI ${cur.aqiScore}). Limit prolonged outdoor exertion.`
+          : `${dispLabel} in ${loc.name}. Air quality is ${cur.aqiLevel} (EAQI ${cur.aqiScore}).`;
+    }
 
     // Zone 2 AQI & Corner Map coordinates
     document.getElementById("z2-aqi-score-lbl").textContent = `EAQI ${cur.aqiScore}`;
@@ -1658,38 +1686,12 @@
     document.getElementById("btn-map-expand").addEventListener("click", () => switchView("globe"));
 
     // Topbar actions
-    document.getElementById("btn-top-add").addEventListener("click", async () => {
-      if (!state || !state.location) return;
-      try {
-        const res = await callIpc("save_location", {
-          name: state.location.name,
-          latitude: state.location.latitude,
-          longitude: state.location.longitude,
-          region: state.location.region || "",
-          country: state.location.country || "",
-          continent: state.location.continent || "",
-        });
-        if (applyStatePayload(res)) {
-          renderAll();
-          showToast(`Saved ${state.location.name}`);
-        }
-      } catch (e) {
-        showToast(e.message);
-      }
-    });
-
     document.getElementById("btn-top-search").addEventListener("click", () => {
       switchView("dashboard");
       zone2.classList.remove("hidden");
       zone2.classList.add("force-visible");
       searchInput.focus();
     });
-
-    document.getElementById("btn-top-notif").addEventListener("click", (e) => {
-      e.stopPropagation();
-      document.getElementById("notif-popover").classList.toggle("hidden");
-    });
-    document.addEventListener("click", () => document.getElementById("notif-popover").classList.add("hidden"));
 
     document.getElementById("btn-rail-sync").addEventListener("click", async () => {
       try {
@@ -1711,52 +1713,122 @@
       if (applyStatePayload(res)) renderAll();
     });
 
-    // Search autocomplete
+    // Search autocomplete, Enter submit, and clickable search logo
     let searchTimer = null;
+    let lastSearchResults = [];
+    const searchSubmitBtn = document.getElementById("btn-z2-search-submit");
+
+    function renderSearchDropdown(cities, emptyMsg = "No matching cities found") {
+      searchDrop.replaceChildren();
+      lastSearchResults = Array.isArray(cities) ? cities : [];
+      if (!lastSearchResults.length) {
+        const empty = document.createElement("div");
+        empty.className = "search-empty";
+        empty.textContent = emptyMsg;
+        searchDrop.appendChild(empty);
+        searchDrop.classList.remove("hidden");
+        return;
+      }
+      for (const c of lastSearchResults) {
+        const opt = document.createElement("div");
+        opt.className = "search-opt";
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.textContent = c.name;
+        const sub = document.createElement("div");
+        sub.className = "search-opt-sub";
+        sub.textContent = [c.region, c.country].filter(Boolean).join(", ");
+        left.append(title, sub);
+
+        const coords = document.createElement("span");
+        coords.className = "search-opt-sub tnum";
+        coords.textContent = `${Number(c.latitude).toFixed(2)}°, ${Number(c.longitude).toFixed(2)}°`;
+        opt.append(left, coords);
+
+        opt.addEventListener("click", async () => {
+          searchDrop.classList.add("hidden");
+          searchInput.value = "";
+          lastSearchResults = [];
+          await selectCityFromMapOrGlobe(c, "dashboard");
+        });
+        searchDrop.appendChild(opt);
+      }
+      searchDrop.classList.remove("hidden");
+    }
+
+    async function runCitySearch(q, { autoSelectFirst = false } = {}) {
+      const clean = String(q || "").trim();
+      if (clean.length < 2) {
+        const quick = (state && Array.isArray(state.catalogCities))
+          ? state.catalogCities.filter((c) => Number(c.tier || 1) === 1).slice(0, 6)
+          : [];
+        if (quick.length) {
+          renderSearchDropdown(quick, "Type at least 2 characters to search");
+        } else {
+          searchDrop.classList.add("hidden");
+        }
+        return;
+      }
+      try {
+        const cities = await callIpc("search_cities", { query: clean });
+        if (autoSelectFirst && Array.isArray(cities) && cities.length > 0) {
+          searchDrop.classList.add("hidden");
+          searchInput.value = "";
+          lastSearchResults = [];
+          await selectCityFromMapOrGlobe(cities[0], "dashboard");
+          return;
+        }
+        renderSearchDropdown(cities, `No cities found for "${clean}"`);
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
     searchInput.addEventListener("input", () => {
       clearTimeout(searchTimer);
       const q = searchInput.value.trim();
       if (q.length < 2) {
         searchDrop.classList.add("hidden");
+        lastSearchResults = [];
         return;
       }
-      searchTimer = setTimeout(async () => {
-        try {
-          const cities = await callIpc("search_cities", { query: q });
-          searchDrop.replaceChildren();
-          if (!cities.length) {
-            searchDrop.classList.add("hidden");
-            return;
-          }
-          for (const c of cities) {
-            const opt = document.createElement("div");
-            opt.className = "search-opt";
-            const left = document.createElement("div");
-            const title = document.createElement("div");
-            title.textContent = c.name;
-            const sub = document.createElement("div");
-            sub.className = "search-opt-sub";
-            sub.textContent = [c.region, c.country].filter(Boolean).join(", ");
-            left.append(title, sub);
-
-            const coords = document.createElement("span");
-            coords.className = "search-opt-sub tnum";
-            coords.textContent = `${Number(c.latitude).toFixed(2)}°, ${Number(c.longitude).toFixed(2)}°`;
-            opt.append(left, coords);
-
-            opt.addEventListener("click", async () => {
-              searchDrop.classList.add("hidden");
-              searchInput.value = "";
-              await selectCityFromMapOrGlobe(c, "dashboard");
-            });
-            searchDrop.appendChild(opt);
-          }
-          searchDrop.classList.remove("hidden");
-        } catch (e) {
-          showToast(e.message);
-        }
-      }, 260);
+      searchTimer = setTimeout(() => runCitySearch(q, { autoSelectFirst: false }), 220);
     });
+
+    searchInput.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        const q = searchInput.value.trim();
+        if (q.length >= 2) {
+          await runCitySearch(q, { autoSelectFirst: true });
+        }
+      } else if (e.key === "Escape") {
+        searchDrop.classList.add("hidden");
+      }
+    });
+
+    if (searchSubmitBtn) {
+      searchSubmitBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        const q = searchInput.value.trim();
+        if (q.length >= 2) {
+          if (!searchDrop.classList.contains("hidden") && lastSearchResults.length > 0) {
+            const topCity = lastSearchResults[0];
+            searchDrop.classList.add("hidden");
+            searchInput.value = "";
+            lastSearchResults = [];
+            await selectCityFromMapOrGlobe(topCity, "dashboard");
+          } else {
+            await runCitySearch(q, { autoSelectFirst: false });
+          }
+        } else {
+          searchInput.focus();
+          await runCitySearch("", { autoSelectFirst: false });
+        }
+      });
+    }
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".z2-search-wrap")) searchDrop.classList.add("hidden");
@@ -1780,11 +1852,20 @@
     const cornerCanvas = document.getElementById("corner-map-canvas");
     const cornerTip = document.getElementById("corner-map-tooltip");
 
-    const setMapZoom = (nextZoom) => {
-      mapZoom = Math.max(1.0, Math.min(4.5, nextZoom));
-      if (mapZoom <= 1.02) {
-        mapCenterLat = 18.0;
-        mapCenterLon = 12.0;
+    const setMapZoom = (nextZoom, anchorX = null, anchorY = null) => {
+      const clamped = Math.max(1.0, Math.min(4.5, nextZoom));
+      if (anchorX !== null && anchorY !== null && clamped !== mapZoom) {
+        const W = cornerCanvas.width;
+        const H = cornerCanvas.height;
+        const lonAtAnchor = mapCenterLon + ((anchorX - W * 0.5) / (W * mapZoom)) * 360;
+        const latAtAnchor = mapCenterLat - ((anchorY - H * 0.5) / (H * mapZoom)) * 180;
+        mapZoom = clamped;
+        mapCenterLon = lonAtAnchor - ((anchorX - W * 0.5) / (W * mapZoom)) * 360;
+        if (mapCenterLon > 180) mapCenterLon -= 360;
+        if (mapCenterLon < -180) mapCenterLon += 360;
+        mapCenterLat = Math.max(-65, Math.min(75, latAtAnchor + ((anchorY - H * 0.5) / (H * mapZoom)) * 180));
+      } else {
+        mapZoom = clamped;
       }
       renderCornerMap();
     };
@@ -1795,16 +1876,28 @@
       mapZoom = 1.0;
       mapCenterLon = 12.0;
       mapCenterLat = 18.0;
+      hoveredMapCity = null;
       renderCornerMap();
     });
 
     cornerCanvas.addEventListener("wheel", (e) => {
       e.preventDefault();
+      const rect = cornerCanvas.getBoundingClientRect();
+      const ax = ((e.clientX - rect.left) / Math.max(1, rect.width)) * cornerCanvas.width;
+      const ay = ((e.clientY - rect.top) / Math.max(1, rect.height)) * cornerCanvas.height;
       const factor = e.deltaY < 0 ? 1.22 : 1 / 1.22;
-      setMapZoom(mapZoom * factor);
+      setMapZoom(mapZoom * factor, ax, ay);
     }, { passive: false });
 
+    cornerCanvas.addEventListener("dblclick", (e) => {
+      const rect = cornerCanvas.getBoundingClientRect();
+      const ax = ((e.clientX - rect.left) / Math.max(1, rect.width)) * cornerCanvas.width;
+      const ay = ((e.clientY - rect.top) / Math.max(1, rect.height)) * cornerCanvas.height;
+      setMapZoom(mapZoom * 1.6, ax, ay);
+    });
+
     cornerCanvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       draggingMap = true;
       mapDragMoved = false;
       prevMx = e.clientX;
@@ -1814,25 +1907,30 @@
 
     cornerCanvas.addEventListener("pointermove", (e) => {
       const rect = cornerCanvas.getBoundingClientRect();
-      const cx = ((e.clientX - rect.left) / rect.width) * cornerCanvas.width;
-      const cy = ((e.clientY - rect.top) / rect.height) * cornerCanvas.height;
+      const cx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * cornerCanvas.width;
+      const cy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * cornerCanvas.height;
 
       if (draggingMap) {
         const dx = e.clientX - prevMx;
         const dy = e.clientY - prevMy;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) mapDragMoved = true;
-        mapCenterLon -= (dx / rect.width) * (360 / mapZoom);
+        mapCenterLon -= (dx / Math.max(1, rect.width)) * (360 / mapZoom);
         if (mapCenterLon > 180) mapCenterLon -= 360;
         if (mapCenterLon < -180) mapCenterLon += 360;
-        mapCenterLat = Math.max(-65, Math.min(75, mapCenterLat + (dy / rect.height) * (180 / mapZoom)));
+        mapCenterLat = Math.max(-65, Math.min(75, mapCenterLat + (dy / Math.max(1, rect.height)) * (180 / mapZoom)));
         prevMx = e.clientX;
         prevMy = e.clientY;
+        hoveredMapCity = null;
         renderCornerMap();
         cornerTip.classList.add("hidden");
         return;
       }
 
-      const hit = findNearestPin(mapScreenPins, cx, cy, 11);
+      const hit = findNearestPin(mapScreenPins, cx, cy, 13);
+      const prevHov = hoveredMapCity;
+      hoveredMapCity = hit ? hit.city : null;
+      if (prevHov !== hoveredMapCity) renderCornerMap();
+
       if (hit) {
         cornerTip.textContent = `${hit.city.name} · ${hit.city.country}`;
         cornerTip.style.left = `${e.clientX - rect.left}px`;
@@ -1848,18 +1946,30 @@
     cornerCanvas.addEventListener("pointerup", async (e) => {
       const wasDrag = mapDragMoved;
       draggingMap = false;
+      if (cornerCanvas.hasPointerCapture && cornerCanvas.hasPointerCapture(e.pointerId)) {
+        cornerCanvas.releasePointerCapture(e.pointerId);
+      }
       if (wasDrag) return;
       const rect = cornerCanvas.getBoundingClientRect();
-      const cx = ((e.clientX - rect.left) / rect.width) * cornerCanvas.width;
-      const cy = ((e.clientY - rect.top) / rect.height) * cornerCanvas.height;
-      const hit = findNearestPin(mapScreenPins, cx, cy, 12);
+      const cx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * cornerCanvas.width;
+      const cy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * cornerCanvas.height;
+      const hit = findNearestPin(mapScreenPins, cx, cy, 14);
       if (hit) {
         await selectCityFromMapOrGlobe(hit.city, "dashboard");
       }
     });
 
+    cornerCanvas.addEventListener("pointercancel", () => {
+      draggingMap = false;
+      mapDragMoved = false;
+    });
+
     cornerCanvas.addEventListener("pointerleave", () => {
       cornerTip.classList.add("hidden");
+      if (hoveredMapCity) {
+        hoveredMapCity = null;
+        renderCornerMap();
+      }
     });
 
     // Interactive 3D Globe (#globe-canvas-3d)
@@ -1867,30 +1977,37 @@
     const globeTip = document.getElementById("globe-3d-tooltip");
 
     const setGlobeZoom = (nextZoom) => {
-      globeZoom = Math.max(1.0, Math.min(4.5, nextZoom));
-      renderGlobe3D();
+      targetGlobeZoom = Math.max(1.0, Math.min(4.5, nextZoom));
     };
 
-    document.getElementById("btn-globe-zoom-in").addEventListener("click", () => setGlobeZoom(globeZoom * 1.38));
-    document.getElementById("btn-globe-zoom-out").addEventListener("click", () => setGlobeZoom(globeZoom / 1.38));
+    document.getElementById("btn-globe-zoom-in").addEventListener("click", () => setGlobeZoom(targetGlobeZoom * 1.38));
+    document.getElementById("btn-globe-zoom-out").addEventListener("click", () => setGlobeZoom(targetGlobeZoom / 1.38));
     document.getElementById("btn-globe-reset").addEventListener("click", () => {
-      globeZoom = 1.0;
+      targetGlobeZoom = 1.0;
+      velYaw = 0;
+      velPitch = 0;
       if (state && state.location) {
         targetYaw = (Number(state.location.longitude) * Math.PI) / 180;
         targetPitch = (Number(state.location.latitude) * Math.PI) / 180 * 0.55;
       }
-      renderGlobe3D();
     });
 
     globeCanvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
-      setGlobeZoom(globeZoom * factor);
+      const factor = e.deltaY < 0 ? 1.22 : 1 / 1.22;
+      setGlobeZoom(targetGlobeZoom * factor);
     }, { passive: false });
 
+    globeCanvas.addEventListener("dblclick", () => {
+      setGlobeZoom(targetGlobeZoom * 1.5);
+    });
+
     globeCanvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       draggingGlobe = true;
       globeDragMoved = false;
+      velYaw = 0;
+      velPitch = 0;
       prevGx = e.clientX;
       prevGy = e.clientY;
       globeCanvas.setPointerCapture(e.pointerId);
@@ -1898,25 +2015,31 @@
 
     globeCanvas.addEventListener("pointermove", (e) => {
       const rect = globeCanvas.getBoundingClientRect();
-      const cx = ((e.clientX - rect.left) / rect.width) * globeCanvas.width;
-      const cy = ((e.clientY - rect.top) / rect.height) * globeCanvas.height;
+      const cx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * globeCanvas.width;
+      const cy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * globeCanvas.height;
 
       if (draggingGlobe) {
         const dx = e.clientX - prevGx;
         const dy = e.clientY - prevGy;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) globeDragMoved = true;
-        const sens = 0.009 / Math.max(1.0, globeZoom * 0.65);
-        globeYaw -= dx * sens;
-        globePitch = Math.max(-1.25, Math.min(1.25, globePitch + dy * sens));
+        const sens = 0.0075 / Math.max(1.0, globeZoom * 0.65);
+        const stepYaw = -dx * sens;
+        const stepPitch = dy * sens;
+        globeYaw += stepYaw;
+        globePitch = Math.max(-1.25, Math.min(1.25, globePitch + stepPitch));
         targetYaw = globeYaw;
         targetPitch = globePitch;
+        velYaw = stepYaw * 0.65;
+        velPitch = stepPitch * 0.65;
         prevGx = e.clientX;
         prevGy = e.clientY;
+        hoveredGlobeCity = null;
         globeTip.classList.add("hidden");
         return;
       }
 
-      const hit = findNearestPin(globeScreenPins, cx, cy, 14);
+      const hit = findNearestPin(globeScreenPins, cx, cy, 16);
+      hoveredGlobeCity = hit ? hit.city : null;
       if (hit) {
         globeTip.textContent = `${hit.city.name} · ${hit.city.country}`;
         globeTip.style.left = `${e.clientX - rect.left}px`;
@@ -1932,18 +2055,31 @@
     globeCanvas.addEventListener("pointerup", async (e) => {
       const wasDrag = globeDragMoved;
       draggingGlobe = false;
+      if (globeCanvas.hasPointerCapture && globeCanvas.hasPointerCapture(e.pointerId)) {
+        globeCanvas.releasePointerCapture(e.pointerId);
+      }
       if (wasDrag) return;
       const rect = globeCanvas.getBoundingClientRect();
-      const cx = ((e.clientX - rect.left) / rect.width) * globeCanvas.width;
-      const cy = ((e.clientY - rect.top) / rect.height) * globeCanvas.height;
-      const hit = findNearestPin(globeScreenPins, cx, cy, 14);
+      const cx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * globeCanvas.width;
+      const cy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * globeCanvas.height;
+      const hit = findNearestPin(globeScreenPins, cx, cy, 16);
       if (hit) {
+        velYaw = 0;
+        velPitch = 0;
         await selectCityFromMapOrGlobe(hit.city, "globe");
       }
     });
 
+    globeCanvas.addEventListener("pointercancel", () => {
+      draggingGlobe = false;
+      globeDragMoved = false;
+      velYaw = 0;
+      velPitch = 0;
+    });
+
     globeCanvas.addEventListener("pointerleave", () => {
       globeTip.classList.add("hidden");
+      hoveredGlobeCity = null;
     });
 
     // City Side-Facts Panel actions

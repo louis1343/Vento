@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self';" />
   <title>Vento</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -107,9 +107,11 @@
             <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0z" />
           </svg>
           <input id="z2-search-input" type="text" placeholder="Search city..." autocomplete="off" maxlength="80" aria-label="Search city" />
-          <svg class="z2-mag-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="11" cy="11" r="6.5" /><path d="M19.5 19.5L16 16" />
-          </svg>
+          <button id="btn-z2-search-submit" type="button" class="z2-search-submit-btn" title="Search City" aria-label="Search city">
+            <svg class="z2-mag-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5" /><path d="M19.5 19.5L16 16" />
+            </svg>
+          </button>
         </div>
         <div id="z2-search-dropdown" class="search-dropdown hidden"></div>
       </div>
@@ -191,34 +193,15 @@
           </div>
 
           <div class="z3-actions">
-            <button id="btn-top-add" class="circle-action-btn liquid-glass" title="Save Active City">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
-
-            <button id="btn-top-search" class="circle-action-btn liquid-glass" title="Search Cities">
+            <button id="btn-top-search" class="circle-action-btn liquid-glass" title="Search Cities" aria-label="Search Cities">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                 <circle cx="11" cy="11" r="6.5" /><path d="M19.5 19.5L16 16" />
               </svg>
             </button>
 
-            <div class="popover-anchor">
-              <button id="btn-top-notif" class="circle-action-btn liquid-glass" title="Weather &amp; Air Quality Advisories">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                </svg>
-              </button>
-              <div id="notif-popover" class="notif-popover liquid-glass-dark hidden">
-                <div class="notif-title">Atmospheric Advisory</div>
-                <p id="notif-body" class="notif-body">No severe weather alerts active for this location.</p>
-              </div>
-            </div>
+            <button id="btn-unit-pill" class="circle-action-btn liquid-glass tnum" title="Toggle °C / °F" aria-label="Toggle temperature unit">°C</button>
 
-            <button id="btn-unit-pill" class="circle-action-btn liquid-glass tnum" title="Toggle °C / °F">°C</button>
-
-            <button id="btn-top-settings" class="circle-action-btn liquid-glass" title="Open Settings &amp; Privacy">
+            <button id="btn-top-settings" class="circle-action-btn liquid-glass" title="Open Settings &amp; Privacy" aria-label="Open Settings and Privacy">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -421,25 +404,37 @@
 
       <!-- VIEW 5: DEDICATED SETTINGS PAGE -->
       <section id="view-settings" class="stage-view stage-panel hidden" aria-label="Settings and Privacy">
-        <header class="view-header">
+        <header class="view-header settings-hero-header">
           <div>
-            <h2>Settings, Privacy &amp; Encrypted Vault</h2>
+            <h2>Settings &amp; Privacy</h2>
             <p id="settings-vault-summary" class="view-subtitle">ChaCha20-Poly1305 encrypted local storage · 0700/0600 permissions · 2-decimal geolocation rounding</p>
           </div>
           <button class="s-btn view-back-btn" data-back-dashboard="true">← Dashboard</button>
         </header>
 
         <div class="settings-grid">
-          <!-- Section 1: Display & Units -->
-          <div class="settings-card liquid-glass-dark">
-            <h3>Display &amp; Units</h3>
-            <div class="s-unit-row">
-              <span>Temperature Unit</span>
-              <div class="s-btn-row">
-                <button id="set-temp-c" class="s-btn">°C Celsius</button>
-                <button id="set-temp-f" class="s-btn">°F Fahrenheit</button>
+          <!-- Card 1: Units & Display -->
+          <article class="settings-card liquid-glass-dark" aria-labelledby="set-card-units-title">
+            <div class="settings-card-head">
+              <span class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0z" />
+                </svg>
+              </span>
+              <div>
+                <h3 id="set-card-units-title">Units &amp; Display</h3>
+                <p class="settings-card-sub">Temperature, wind, pressure, time format &amp; atmospheric glass effects</p>
               </div>
             </div>
+
+            <div class="s-unit-row">
+              <span class="s-row-label">Temperature Scale</span>
+              <div class="s-segmented" role="group" aria-label="Temperature Unit">
+                <button id="set-temp-c" type="button" class="s-btn s-seg-btn">°C Celsius</button>
+                <button id="set-temp-f" type="button" class="s-btn s-seg-btn">°F Fahrenheit</button>
+              </div>
+            </div>
+
             <label class="s-field">
               <span>Wind Speed Unit</span>
               <select id="sel-wind-unit">
@@ -447,31 +442,62 @@
                 <option value="mph">mph (Imperial)</option>
               </select>
             </label>
-            <label class="s-check">
-              <input id="condensation-chk" type="checkbox" checked />
-              <span>Render subtle glass raindrop condensation on storm/rain scenes</span>
-            </label>
-            <div class="s-btn-row">
-              <button id="btn-save-display" class="s-btn primary">Save Display Preferences</button>
-            </div>
-          </div>
 
-          <!-- Section 2: Weather API & Live Verification Link -->
-          <div class="settings-card liquid-glass-dark">
-            <h3>Weather API &amp; Live Data Verification</h3>
-            <p class="s-desc">
-              Default uses key-free Open-Meteo HTTPS endpoints. Inspect the exact raw weather payload for the active city anytime:
-            </p>
+            <div class="s-meta-pills" aria-label="Standard telemetry units">
+              <div class="s-meta-pill">
+                <span class="s-meta-key">Pressure</span>
+                <strong class="tnum">hPa (Metric)</strong>
+              </div>
+              <div class="s-meta-pill">
+                <span class="s-meta-key">Time Format</span>
+                <strong class="tnum">24-Hour</strong>
+              </div>
+            </div>
+
+            <label class="s-toggle">
+              <input id="condensation-chk" type="checkbox" role="switch" checked />
+              <span class="s-toggle-track" aria-hidden="true"></span>
+              <span class="s-toggle-text">
+                <strong>Glass Raindrop Condensation</strong>
+                <small>Subtle refractive droplets on storm and rain scenes</small>
+              </span>
+            </label>
+
+            <div class="s-btn-row s-card-footer">
+              <button id="btn-save-display" type="button" class="s-btn primary">Save Display Preferences</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Weather Data & Live API -->
+          <article class="settings-card liquid-glass-dark" aria-labelledby="set-card-api-title">
+            <div class="settings-card-head">
+              <span class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                </svg>
+              </span>
+              <div>
+                <h3 id="set-card-api-title">Weather Data &amp; Live API</h3>
+                <p class="settings-card-sub">Key-free Open-Meteo HTTPS telemetry with direct payload verification</p>
+              </div>
+              <span class="s-live-pill">Open-Meteo Live</span>
+            </div>
+
             <div class="api-verify-box">
-              <a id="settings-api-verify-link" class="api-verify-link" href="https://api.open-meteo.com/v1/forecast" target="_blank" rel="noopener noreferrer">
-                Inspect Live Weather API Data ↗
-              </a>
-              <a id="settings-aqi-verify-link" class="api-verify-sublink" href="https://air-quality-api.open-meteo.com/v1/air-quality" target="_blank" rel="noopener noreferrer">
-                Inspect Live Air Quality API Data ↗
-              </a>
+              <div class="api-verify-links">
+                <a class="api-verify-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+                  Open-Meteo Official Portal ↗
+                </a>
+                <a id="settings-api-verify-link" class="api-verify-sublink" href="https://api.open-meteo.com/v1/forecast" target="_blank" rel="noopener noreferrer">
+                  Inspect Live Forecast API Payload ↗
+                </a>
+                <a id="settings-aqi-verify-link" class="api-verify-sublink" href="https://air-quality-api.open-meteo.com/v1/air-quality" target="_blank" rel="noopener noreferrer">
+                  Inspect Live Air Quality API Payload ↗
+                </a>
+              </div>
               <div class="api-url-row">
                 <code id="settings-api-verify-url" class="api-url-code">https://api.open-meteo.com/v1/forecast</code>
-                <button id="btn-copy-api-url" class="s-btn">Copy</button>
+                <button id="btn-copy-api-url" type="button" class="s-btn">Copy</button>
               </div>
             </div>
 
@@ -482,34 +508,82 @@
                 <option value="open-meteo-custom">Open-Meteo Custom Commercial HTTPS</option>
               </select>
             </label>
+
             <label class="s-field">
               <span>Custom HTTPS Base URL (Optional)</span>
               <input id="api-custom-url" type="url" placeholder="https://customer-api.open-meteo.com" maxlength="200" />
             </label>
+
             <label class="s-field">
-              <span>Optional API Key (Stored Encrypted in credentials.enc)</span>
+              <span>Optional API Key (Encrypted in credentials.enc)</span>
               <input id="api-key-input" type="password" placeholder="Leave blank to keep existing encrypted key" maxlength="200" />
             </label>
             <p id="api-key-status" class="s-status-note"></p>
-            <div class="s-btn-row">
-              <button id="btn-save-api" class="s-btn primary">Save API Config</button>
-              <button id="btn-clear-api-key" class="s-btn">Clear Stored Key</button>
-            </div>
-          </div>
 
-          <!-- Section 3: Location & Privacy -->
-          <div class="settings-card liquid-glass-dark">
-            <h3>Location &amp; Privacy</h3>
-            <label class="s-check">
-              <input id="geo-consent-chk" type="checkbox" />
-              <span>Allow FreeDesktop GeoClue2 Position (rounded to 2 decimals ~1.1 km)</span>
+            <div class="s-btn-row s-card-footer">
+              <button id="btn-save-api" type="button" class="s-btn primary">Save API Config</button>
+              <button id="btn-clear-api-key" type="button" class="s-btn">Clear Stored Key</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Local Security & Encrypted Vault -->
+          <article class="settings-card liquid-glass-dark" aria-labelledby="set-card-vault-title">
+            <div class="settings-card-head">
+              <span class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="10" rx="2.5" />
+                  <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+                </svg>
+              </span>
+              <div>
+                <h3 id="set-card-vault-title">Local Security &amp; Encrypted Vault</h3>
+                <p class="settings-card-sub">100% local ChaCha20-Poly1305 encryption — zero cloud sync</p>
+              </div>
+            </div>
+
+            <p id="vault-status-badge" class="s-status-pill">Mode: keyring · ChaCha20-Poly1305</p>
+
+            <label class="s-field">
+              <span>Current Passphrase (required to change or disable lock)</span>
+              <input id="vault-current-pass" type="password" placeholder="Current passphrase (if already protected)" maxlength="200" />
             </label>
-            <label class="s-check">
-              <input id="geo-ip-chk" type="checkbox" />
-              <span>Allow coarse HTTPS IP location fallback when GeoClue2 is inactive</span>
+
+            <label class="s-field">
+              <span>New Master Passphrase (min 8 characters)</span>
+              <input id="vault-new-pass" type="password" placeholder="Enter new master passphrase" maxlength="200" />
             </label>
-            <div class="s-btn-row">
-              <button id="btn-save-location-prefs" class="s-btn primary">Save Privacy Settings</button>
+
+            <div class="s-btn-row s-card-footer">
+              <button id="btn-set-passphrase" type="button" class="s-btn primary">Enable / Rotate Passphrase</button>
+              <button id="btn-disable-passphrase" type="button" class="s-btn">Revert to Keyring</button>
+              <button id="btn-lock-vault" type="button" class="s-btn">Lock Vault Now</button>
+            </div>
+          </article>
+
+          <!-- Card 4: Widget, Location & Behavior -->
+          <article class="settings-card liquid-glass-dark" aria-labelledby="set-card-widget-title">
+            <div class="settings-card-head">
+              <span class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="M3 10h18M9 10v10" />
+                </svg>
+              </span>
+              <div>
+                <h3 id="set-card-widget-title">Widget &amp; Behavior</h3>
+                <p class="settings-card-sub">HomeScreen Liquid Glass widget, auto-reset &amp; location privacy</p>
+              </div>
+            </div>
+
+            <div class="s-meta-pills" aria-label="Widget behavior defaults">
+              <div class="s-meta-pill">
+                <span class="s-meta-key">Forecast Day Reset</span>
+                <strong class="tnum">Auto after 5 min</strong>
+              </div>
+              <div class="s-meta-pill">
+                <span class="s-meta-key">Refresh Interval</span>
+                <strong class="tnum">Every 15 min</strong>
+              </div>
             </div>
 
             <div class="s-widget-card">
@@ -518,29 +592,32 @@
                 Displays the active city name above the temperature and automatically resets manually selected forecast days back to Today after 5 minutes.
               </p>
               <div class="s-btn-row">
-                <button id="btn-launch-widget" class="s-btn">Show / Refresh HomeScreen Widget</button>
+                <button id="btn-launch-widget" type="button" class="s-btn">Show / Refresh HomeScreen Widget</button>
               </div>
             </div>
-          </div>
 
-          <!-- Section 4: Encrypted Local Storage & Vault Lock -->
-          <div class="settings-card liquid-glass-dark">
-            <h3>Encrypted Local Storage &amp; Vault Lock</h3>
-            <p id="vault-status-badge" class="s-status-note">Mode: keyring · ChaCha20-Poly1305</p>
-            <label class="s-field">
-              <span>Current Passphrase (required to change or disable passphrase lock)</span>
-              <input id="vault-current-pass" type="password" placeholder="Current passphrase (if already protected)" maxlength="200" />
+            <label class="s-toggle">
+              <input id="geo-consent-chk" type="checkbox" role="switch" />
+              <span class="s-toggle-track" aria-hidden="true"></span>
+              <span class="s-toggle-text">
+                <strong>FreeDesktop GeoClue2 Position</strong>
+                <small>Coordinates rounded to 2 decimals (~1.1 km privacy radius)</small>
+              </span>
             </label>
-            <label class="s-field">
-              <span>New Passphrase (min 8 characters)</span>
-              <input id="vault-new-pass" type="password" placeholder="Enter new master passphrase" maxlength="200" />
+
+            <label class="s-toggle">
+              <input id="geo-ip-chk" type="checkbox" role="switch" />
+              <span class="s-toggle-track" aria-hidden="true"></span>
+              <span class="s-toggle-text">
+                <strong>Coarse HTTPS IP Location Fallback</strong>
+                <small>Used only when GeoClue2 is unavailable</small>
+              </span>
             </label>
-            <div class="s-btn-row">
-              <button id="btn-set-passphrase" class="s-btn primary">Enable / Rotate Passphrase</button>
-              <button id="btn-disable-passphrase" class="s-btn">Revert to Keyring</button>
-              <button id="btn-lock-vault" class="s-btn">Lock Vault Now</button>
+
+            <div class="s-btn-row s-card-footer">
+              <button id="btn-save-location-prefs" type="button" class="s-btn primary">Save Privacy Settings</button>
             </div>
-          </div>
+          </article>
         </div>
       </section>
     </main>
