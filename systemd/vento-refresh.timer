@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic Vento HomeScreen Widget Cache Refresh
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

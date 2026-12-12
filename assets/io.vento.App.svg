@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="vento-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#173452"/>
+      <stop offset="55%" stop-color="#0d1e33"/>
+      <stop offset="100%" stop-color="#08101c"/>
+    </linearGradient>
+    <radialGradient id="vento-glow" cx="0.72" cy="0.28" r="0.58">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#08101c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vento-orb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="vento-stream" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="vento-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.20"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#vento-bg)"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#vento-glow)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="url(#vento-rim)" stroke-width="1.5"/>
+  <circle cx="84" cy="42" r="15" fill="url(#vento-orb)"/>
+  <circle cx="84" cy="42" r="22" fill="none" stroke="#fde68a" stroke-opacity="0.24" stroke-width="2"/>
+  <path d="M27 56c13-9 25 9 39 0s23-6 28-2" fill="none" stroke="url(#vento-stream)" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M24 74c15-9 28 9 43 0s24-6 31-2" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M34 92c12-7 22 7 34 0s18-4 23-1" fill="none" stroke="#7dd3fc" stroke-opacity="0.78" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

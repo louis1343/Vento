@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Vento HomeScreen Widget
+Comment=Freely Movable & Uniformly Scalable Liquid Glass HomeScreen Weather Widget
+Exec=env GDK_BACKEND=x11 vento-widget
+Icon=io.vento.App
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

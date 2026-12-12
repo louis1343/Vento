@@ -1,0 +1,14 @@
+[Unit]
+Description=Vento Encrypted Forecast & HomeScreen Widget Cache Refresh
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/vento --refresh-widget
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=%h/.local/share/vento
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1320" />
+      <stop offset="52%" stop-color="#1e3a5f" />
+      <stop offset="100%" stop-color="#5c80a6" />
+    </linearGradient>
+    <linearGradient id="hudson" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b3048" />
+      <stop offset="100%" stop-color="#09111a" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)" />
+  <g fill="#121e2e">
+    <rect x="36" y="196" width="44" height="94" />
+    <rect x="88" y="160" width="50" height="130" />
+    <rect x="148" y="182" width="40" height="108" />
+    <polygon points="212,290 226,112 248,112 262,290" />
+    <rect x="234" y="68" width="6" height="44" />
+    <rect x="278" y="150" width="44" height="140" />
+    <rect x="332" y="122" width="44" height="168" />
+    <rect x="342" y="96" width="24" height="26" />
+    <rect x="352" y="54" width="4" height="42" />
+    <rect x="388" y="164" width="48" height="126" />
+    <rect x="448" y="142" width="42" height="148" />
+    <polygon points="454,142 469,92 484,142" />
+    <rect x="502" y="178" width="46" height="112" />
+    <rect x="556" y="206" width="48" height="84" />
+  </g>
+  <g fill="#fde68a" opacity="0.72">
+    <rect x="98" y="176" width="4" height="6" />
+    <rect x="112" y="176" width="4" height="6" />
+    <rect x="344" y="140" width="5" height="8" />
+    <rect x="358" y="140" width="5" height="8" />
+    <rect x="344" y="164" width="5" height="8" />
+    <rect x="358" y="164" width="5" height="8" />
+    <rect x="462" y="156" width="4" height="8" />
+    <rect x="472" y="156" width="4" height="8" />
+  </g>
+  <rect x="0" y="290" width="640" height="70" fill="url(#hudson)" />
+  <g stroke="#93c5fd" stroke-width="1.4" opacity="0.35">
+    <line x1="210" y1="308" x2="264" y2="308" />
+    <line x1="330" y1="316" x2="386" y2="316" />
+    <line x1="444" y1="324" x2="494" y2="324" />
+  </g>
+</svg>

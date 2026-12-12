@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.vento-widget" path="/org/gnome/shell/extensions/vento-widget/">
+    <key name="pos-x" type="i">
+      <default>430</default>
+      <summary>Desktop X coordinate in pixels</summary>
+    </key>
+    <key name="pos-y" type="i">
+      <default>68</default>
+      <summary>Desktop Y coordinate in pixels</summary>
+    </key>
+    <key name="width" type="i">
+      <default>450</default>
+      <summary>Widget width in pixels (450x200 base, 292..990)</summary>
+    </key>
+    <key name="height" type="i">
+      <default>200</default>
+      <summary>Widget height in pixels (450x200 base, 130..440)</summary>
+    </key>
+    <key name="scale" type="d">
+      <default>1.0</default>
+      <summary>Uniform scale factor (0.65 to 2.20)</summary>
+    </key>
+    <key name="selected-day" type="i">
+      <default>0</default>
+      <summary>Selected forecast day index (0..6)</summary>
+    </key>
+    <key name="selected-day-updated-at" type="x">
+      <default>0</default>
+      <summary>UTC epoch seconds when a non-zero forecast day was selected (auto-resets after 300s)</summary>
+    </key>
+    <key name="locked" type="b">
+      <default>false</default>
+      <summary>Lock desktop drag and resize</summary>
+    </key>
+    <key name="refresh-minutes" type="i">
+      <default>20</default>
+      <summary>Background weather refresh interval in minutes</summary>
+    </key>
+  </schema>
+</schemalist>

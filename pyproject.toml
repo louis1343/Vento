@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vento"
+version = "2.0.0"
+description = "Privacy-first Linux Weather App, Interactive 3D Globe & Freely Adjustable Liquid Glass HomeScreen Widget"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Vento Contributors" }
+]
+keywords = ["weather", "gnome", "wayland", "widget", "privacy", "linux", "gtk4", "encryption"]
+dependencies = []
+
+[project.optional-dependencies]
+crypto = ["cryptography>=41.0"]
+dev = ["pytest>=7.4", "bandit>=1.7"]
+
+[project.scripts]
+vento = "vento.app:main"
+vento-widget = "vento.desktop_widget:run_desktop_widget"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vento = ["ui/*.html", "ui/*.css", "ui/*.js", "ui/assets/*.jpg", "ui/assets/cities/*.svg"]

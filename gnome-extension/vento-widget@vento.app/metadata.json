@@ -1,0 +1,9 @@
+{
+  "uuid": "vento-widget@vento.app",
+  "name": "Vento Liquid Glass Desktop Widget",
+  "description": "Freely movable and uniformly scalable Liquid Glass HomeScreen weather widget for GNOME Wayland/X11. Reads encrypted Vento state in memory via --widget-payload and opens Vento on click.",
+  "version": 2,
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.vento-widget",
+  "url": "https://github.com/vento-app/vento"
+}

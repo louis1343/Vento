@@ -1,0 +1,76 @@
+/* Vento GNOME Shell Widget — Liquid Glass Specification */
+.vento-liquid-widget {
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(255, 255, 255, 0.14);
+  background-gradient-end: rgba(14, 18, 24, 0.42);
+  background-color: rgba(14, 18, 24, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+}
+
+.vento-city-label {
+  color: rgba(255, 255, 255, 0.98);
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.vento-date-label {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.vento-hero-temp {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.vento-hero-unit {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 300;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.vento-weather-icon {
+  color: #ffffff;
+}
+
+.vento-feels-label {
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.vento-hl-pill {
+  background-color: rgba(0, 0, 0, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 4px 10px;
+  color: #ffffff;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.vento-day-pill {
+  padding: 4px 9px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.90);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+}
+
+.vento-day-pill:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.vento-day-pill-active {
+  background-color: #ffffff;
+  color: #14171c;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 4px 10px;
+  letter-spacing: 0.8px;
+}

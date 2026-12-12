@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b132b" />
+      <stop offset="50%" stop-color="#1c2541" />
+      <stop offset="100%" stop-color="#3a506b" />
+    </linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0" />
+      <stop offset="45%" stop-color="#34d399" stop-opacity="0.55" />
+      <stop offset="75%" stop-color="#38bdf8" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="fjord" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c3144" />
+      <stop offset="100%" stop-color="#09111a" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)" />
+  <path d="M40 120 Q180 42 320 96 T600 68 L600 134 Q440 156 320 124 T40 162 Z" fill="url(#aurora)" />
+  <polygon points="0,264 118,128 242,264" fill="#152232" />
+  <polygon points="390,264 516,118 640,264" fill="#152232" />
+  <polygon points="168,264 316,154 468,264" fill="#1e3148" />
+  <polygon points="282,179 316,154 350,179 332,174 316,184 298,174" fill="#e2e8f0" opacity="0.85" />
+  <rect x="0" y="264" width="640" height="96" fill="url(#fjord)" />
+  <g stroke="#6ee7b7" stroke-width="1.4" opacity="0.32">
+    <line x1="210" y1="290" x2="430" y2="290" />
+    <line x1="260" y1="316" x2="380" y2="316" />
+  </g>
+</svg>

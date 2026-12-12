@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f3460" />
+      <stop offset="56%" stop-color="#2a80b9" />
+      <stop offset="100%" stop-color="#a8e6cf" />
+    </linearGradient>
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#19647e" />
+      <stop offset="100%" stop-color="#0a2438" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)" />
+  <circle cx="132" cy="96" r="28" fill="#fff9db" opacity="0.88" />
+  <path d="M0 248 Q110 198 220 224 Q340 248 450 206 Q545 178 640 226 L640 264 L0 264 Z" fill="#174e63" />
+  <g fill="#0e2c3d">
+    <rect x="268" y="168" width="28" height="96" />
+    <rect x="304" y="136" width="24" height="128" />
+    <rect x="314" y="92" width="4" height="44" />
+    <rect x="336" y="176" width="32" height="88" />
+  </g>
+  <rect x="0" y="264" width="640" height="96" fill="url(#ocean)" />
+  <g stroke="#e0f2fe" stroke-width="1.8" opacity="0.45">
+    <path d="M40 296 Q110 286 180 296 T320 296 T460 296 T600 296" fill="none" />
+    <path d="M80 322 Q150 312 220 322 T360 322 T500 322" fill="none" />
+  </g>
+</svg>

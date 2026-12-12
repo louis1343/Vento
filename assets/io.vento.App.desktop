@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Vento
+GenericName=Weather Forecast
+Comment=Privacy-first Liquid Glass Weather App, 3D Globe & HomeScreen Widget
+Exec=vento
+Icon=io.vento.App
+Terminal=false
+Categories=Utility;Weather;GTK;GNOME;
+Keywords=Weather;Forecast;Globe;Widget;Privacy;AQI;
+StartupNotify=true
+StartupWMClass=io.vento.App

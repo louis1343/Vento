@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b264f" />
+      <stop offset="48%" stop-color="#6b4e71" />
+      <stop offset="82%" stop-color="#e08963" />
+      <stop offset="100%" stop-color="#f6c28b" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="68%" r="45%">
+      <stop offset="0%" stop-color="#ffd59e" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffd59e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="seine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#353f64" />
+      <stop offset="100%" stop-color="#141a2b" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)" />
+  <rect width="640" height="360" fill="url(#glow)" />
+  <circle cx="485" cy="86" r="24" fill="#fff4d6" opacity="0.22" />
+  <circle cx="485" cy="86" r="14" fill="#fff9ea" opacity="0.82" />
+  <path d="M0 248 Q160 236 320 245 T640 242 L640 296 L0 296 Z" fill="#1e2538" opacity="0.72" />
+  <g fill="#121726">
+    <rect x="30" y="218" width="54" height="78" />
+    <rect x="92" y="206" width="42" height="90" />
+    <rect x="142" y="224" width="64" height="72" />
+    <rect x="424" y="216" width="68" height="80" />
+    <rect x="500" y="202" width="48" height="94" />
+    <rect x="556" y="222" width="62" height="74" />
+    <path d="M244 296 L284 224 L305 128 L314 54 L320 34 L326 54 L335 128 L356 224 L396 296 L364 296 Q320 244 276 296 Z" />
+  </g>
+  <g fill="none" stroke="#f5d0a9" stroke-width="1.5" opacity="0.55">
+    <line x1="279" y1="224" x2="361" y2="224" />
+    <line x1="296" y1="162" x2="344" y2="162" />
+    <line x1="308" y1="92" x2="332" y2="92" />
+    <path d="M294 224 L320 162 L346 224" />
+  </g>
+  <rect x="0" y="294" width="640" height="66" fill="url(#seine)" />
+  <g stroke="#f6c28b" stroke-width="2" stroke-linecap="round" opacity="0.45">
+    <line x1="265" y1="312" x2="375" y2="312" />
+    <line x1="285" y1="326" x2="355" y2="326" />
+    <line x1="300" y1="340" x2="340" y2="340" />
+  </g>
+</svg>
