@@ -2,9 +2,13 @@
 
 Hey! I vibecoded **Vento**, a little weather app and desktop widget for Linux. I wanted something that actually looks nice on my desktop, doesn't track me, and doesn't need any cloud account or API key to work. So I built this over a few sessions and figured I'd share it here in case anyone else likes it.
 
+![Vento Main Dashboard](assets/screenshots/dashboard_main.jpg)
+
 ## Desktop Widget
 
 Vento comes with a glass desktop widget that sits right on your HomeScreen / Desktop and stays out of your way:
+
+![Vento Desktop Widget](assets/screenshots/desktop_widget.jpg)
 
 * Drag it anywhere on your screen to move it around.
 * Resize and scale it freely by dragging the bottom right corner, holding `Ctrl` and scrolling your mouse wheel, or right clicking it to pick a preset size (from `0.65×` up to `2.2×`).
@@ -14,7 +18,9 @@ Vento comes with a glass desktop widget that sits right on your HomeScreen / Des
 
 ## Cities & Weather Data
 
-You can explore weather data across **54 built in cities** spanning all 6 continents directly on the interactive 3D globe and corner world map, or use the search bar to look up basically any city or town in the world. Clicking a city on the map or globe also pops up a small side card with a landmark illustration, country, continent, area, population, and coordinates.
+You can explore weather data across **54 built in cities** spanning all 6 continents directly on the interactive 3D globe and corner world map, or use the search bar to look up basically any city or town in the world. Clicking a city on the map or globe also pops up a small side card with a real photo of the country, country and continent info, area, population, and coordinates.
+
+![Vento City Side Facts and Atmospheric Backdrop](assets/screenshots/dashboard_city_facts.jpg)
 
 Here is the data Vento shows you:
 
@@ -24,6 +30,8 @@ Here is the data Vento shows you:
   * Wind speed and wind gusts (`km/h` or `mph`)
   * Humidity (%), UV index, and European Air Quality Index (`EAQI`) plus `PM2.5`
 * **Extra stats:** Surface air pressure (`hPa`), visibility (`km`), and air quality status (`Safe` to `Dangerous`).
+
+![Vento 24 Hour Telemetry Charts](assets/screenshots/telemetry_charts.jpg)
 
 ## The Weather API
 
