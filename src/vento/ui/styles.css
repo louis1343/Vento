@@ -760,7 +760,7 @@ body[data-active-view="settings"] .zone2-telemetry {
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* Middle Split: Hero Block + Right Favourites Stack (260px) */
+/* Middle Split: Hero Block + Optional Docked City Side-Facts + Right Favourites Stack */
 .z3-middle-grid {
   flex: 1;
   min-height: 0;
@@ -770,8 +770,26 @@ body[data-active-view="settings"] .zone2-telemetry {
   align-items: center;
 }
 
+.z3-middle-grid.has-sidefacts {
+  grid-template-columns: minmax(0, 1fr) minmax(248px, 286px) 252px;
+  gap: 16px;
+}
+
+.z3-middle-grid.has-sidefacts .favourites-column {
+  width: 252px;
+}
+
+.z3-middle-grid.has-sidefacts .hero-headline {
+  font-size: clamp(28px, 2.7vw, 40px);
+}
+
+.z3-middle-grid.has-sidefacts .hero-temp-val {
+  font-size: clamp(46px, 4.2vw, 56px);
+}
+
 .hero-weather-block {
   max-width: 540px;
+  min-width: 0;
 }
 
 .forecast-badge {
@@ -1048,14 +1066,34 @@ body[data-active-view="settings"] .zone2-telemetry {
 }
 
 /* =========================================================================
-   SHARED CITY SIDE-FACTS CARD (DASHBOARD OVERLAY & GLOBE DOCKED)
+   SHARED CITY SIDE-FACTS CARD (DASHBOARD DOCKED COLUMN & GLOBE DOCKED)
    ========================================================================= */
 .dashboard-sidefacts-slot {
-  position: absolute;
-  top: 56px;
-  right: 0;
-  width: 340px;
-  z-index: 45;
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  align-self: center;
+  z-index: 10;
+}
+
+.dashboard-sidefacts-slot .city-sidefacts-card {
+  padding: 13px 14px;
+  gap: 9px;
+  border-radius: 20px;
+}
+
+.dashboard-sidefacts-slot #sidefacts-img {
+  max-height: 142px;
+}
+
+.dashboard-sidefacts-slot #sidefacts-name {
+  font-size: 18px;
+}
+
+.dashboard-sidefacts-slot .sidefacts-source {
+  font-size: 10.5px;
 }
 
 .city-sidefacts-card {
@@ -1167,17 +1205,65 @@ body[data-active-view="settings"] .zone2-telemetry {
   padding: 10px 14px;
   font-size: 12.5px;
   color: #e0f2fe;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
+
+.scrub-time-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #14171c;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.scrub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.scrub-chip-lbl {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.scrub-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.scrub-dot.dot-temp { background: #fbbf24; }
+.scrub-dot.dot-precip { background: #38bdf8; }
+.scrub-dot.dot-wind { background: #38bdf8; }
+.scrub-dot.dot-gust { background: #fb923c; }
+.scrub-dot.dot-hum { background: #34d399; }
+.scrub-dot.dot-uv { background: #facc15; }
+.scrub-dot.dot-eaqi { background: #f87171; }
 
 .charts-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  padding-bottom: 12px;
 }
 
 .hourly-chart-card {
   border-radius: 18px;
-  padding: 14px 16px;
+  padding: 14px 16px 12px;
 }
 
 .chart-card-head {
@@ -1186,12 +1272,66 @@ body[data-active-view="settings"] .zone2-telemetry {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.chart-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .chart-card-head h3 {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
+}
+
+.chart-summary-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  color: #e0f2fe;
+}
+
+.chart-legend-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend-swatch.swatch-temp { background: #fbbf24; }
+.legend-swatch.swatch-feels {
+  background: repeating-linear-gradient(90deg, rgba(224, 242, 254, 0.9) 0 4px, transparent 4px 7px);
+}
+.legend-swatch.swatch-precip {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.75);
+}
+.legend-swatch.swatch-wind { background: #38bdf8; }
+.legend-swatch.swatch-gust {
+  background: repeating-linear-gradient(90deg, #fb923c 0 4px, transparent 4px 7px);
 }
 
 .chart-legend-note {
@@ -1205,12 +1345,15 @@ body[data-active-view="settings"] .zone2-telemetry {
 }
 
 .series-pill {
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(0, 0, 0, 0.30);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1221,20 +1364,60 @@ body[data-active-view="settings"] .zone2-telemetry {
   text-shadow: none;
 }
 
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pill-dot.dot-hum { background: #34d399; }
+.pill-dot.dot-uv { background: #facc15; }
+.pill-dot.dot-eaqi { background: #f87171; }
+
 .hourly-detail-svg {
   width: 100%;
-  height: 145px;
+  height: auto;
+  max-height: 205px;
   display: block;
   cursor: crosshair;
+  overflow: visible;
 }
 
 .hourly-labels-row {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   text-align: center;
+  gap: 4px;
+  padding: 0 3.5% 0 4.5%;
   font-size: 11px;
   color: var(--text-secondary);
   margin-top: 6px;
+}
+
+.hourly-label-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 2px;
+  border-radius: 7px;
+}
+
+.hourly-label-cell.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.hourly-label-time {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.hourly-label-val {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 /* =========================================================================

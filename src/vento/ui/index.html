@@ -236,6 +236,9 @@
             </div>
           </div>
 
+          <!-- Dashboard docked City Side-Facts slot (sits beside favourites, never overlays them) -->
+          <div id="dashboard-sidefacts-slot" class="dashboard-sidefacts-slot hidden"></div>
+
           <aside class="favourites-column" aria-label="Current and Saved Locations">
             <div class="primary-city-card liquid-glass">
               <div class="pcc-loc-row">
@@ -276,9 +279,6 @@
           <svg id="spline-wave-svg" class="spline-wave-svg" viewBox="0 0 860 112" preserveAspectRatio="none"></svg>
           <div id="spline-days-bottom" class="spline-days-bottom"></div>
         </section>
-
-        <!-- Dashboard floating City Side-Facts drawer slot -->
-        <div id="dashboard-sidefacts-slot" class="dashboard-sidefacts-slot hidden"></div>
       </section>
 
       <!-- VIEW 2: LIVE 24H CHARTS & TELEMETRY -->
@@ -309,33 +309,50 @@
         <div class="charts-grid">
           <article class="hourly-chart-card liquid-glass-dark" tabindex="0" data-chart-focus="temp" aria-label="Temperature, Feels-Like and Precipitation Chart">
             <div class="chart-card-head">
-              <h3>Temperature, Feels-Like &amp; Precipitation</h3>
-              <span class="chart-legend-note">Solid: Temp · Dashed: Feels-Like · Bars: Precip %</span>
+              <div class="chart-title-group">
+                <h3>Temperature, Feels-Like &amp; Precipitation</h3>
+                <span id="chart-temp-summary" class="chart-summary-pill tnum"></span>
+              </div>
+              <div class="chart-legend-items" aria-label="Temperature chart legend">
+                <span class="legend-item"><span class="legend-swatch swatch-temp"></span>Temp</span>
+                <span class="legend-item"><span class="legend-swatch swatch-feels"></span>Feels-Like</span>
+                <span class="legend-item"><span class="legend-swatch swatch-precip"></span>Precip %</span>
+              </div>
             </div>
-            <svg id="chart-temp-precip-svg" class="hourly-detail-svg" viewBox="0 0 760 170" preserveAspectRatio="none"></svg>
+            <svg id="chart-temp-precip-svg" class="hourly-detail-svg" viewBox="0 0 960 195" preserveAspectRatio="xMidYMid meet"></svg>
             <div id="chart-temp-labels" class="hourly-labels-row tnum"></div>
           </article>
 
           <article class="hourly-chart-card liquid-glass-dark" tabindex="0" data-chart-focus="wind" aria-label="24h Wind Speed and Gusts Chart">
             <div class="chart-card-head">
-              <h3>24h Wind Speed &amp; Gusts</h3>
-              <span id="chart-wind-legend" class="chart-legend-note">Solid: Wind · Peak Markers: Gusts (km/h)</span>
+              <div class="chart-title-group">
+                <h3>24h Wind Speed &amp; Gusts</h3>
+                <span id="chart-wind-summary" class="chart-summary-pill tnum"></span>
+              </div>
+              <div class="chart-legend-items" aria-label="Wind chart legend">
+                <span class="legend-item"><span class="legend-swatch swatch-wind"></span>Wind</span>
+                <span class="legend-item"><span class="legend-swatch swatch-gust"></span>Gusts</span>
+                <span id="chart-wind-legend" class="chart-legend-note">(km/h)</span>
+              </div>
             </div>
-            <svg id="chart-wind-svg" class="hourly-detail-svg" viewBox="0 0 760 155" preserveAspectRatio="none"></svg>
+            <svg id="chart-wind-svg" class="hourly-detail-svg" viewBox="0 0 960 185" preserveAspectRatio="xMidYMid meet"></svg>
             <div id="chart-wind-labels" class="hourly-labels-row tnum"></div>
           </article>
 
           <article class="hourly-chart-card liquid-glass-dark" tabindex="0" data-chart-focus="env" aria-label="24h Humidity, UV Index and Air Quality Chart">
             <div class="chart-card-head">
-              <h3>24h Humidity, UV Index &amp; Air Quality (EAQI)</h3>
+              <div class="chart-title-group">
+                <h3>24h Humidity, UV Index &amp; Air Quality (EAQI)</h3>
+                <span id="chart-env-summary" class="chart-summary-pill tnum"></span>
+              </div>
               <div class="chart-series-pills" role="group" aria-label="Highlight environmental series">
                 <button class="series-pill active" data-env-series="all">All</button>
-                <button class="series-pill" data-env-series="humidity">Humidity</button>
-                <button class="series-pill" data-env-series="uv">UV</button>
-                <button class="series-pill" data-env-series="eaqi">EAQI</button>
+                <button class="series-pill" data-env-series="humidity"><span class="pill-dot dot-hum"></span>Humidity</button>
+                <button class="series-pill" data-env-series="uv"><span class="pill-dot dot-uv"></span>UV</button>
+                <button class="series-pill" data-env-series="eaqi"><span class="pill-dot dot-eaqi"></span>EAQI</button>
               </div>
             </div>
-            <svg id="chart-env-svg" class="hourly-detail-svg" viewBox="0 0 760 155" preserveAspectRatio="none"></svg>
+            <svg id="chart-env-svg" class="hourly-detail-svg" viewBox="0 0 960 185" preserveAspectRatio="xMidYMid meet"></svg>
             <div id="chart-env-labels" class="hourly-labels-row tnum"></div>
           </article>
         </div>

@@ -907,16 +907,6 @@ def run_desktop_widget() -> int:
                 else:
                     self._draw_layout(cr, d_layout, d_tx, d_ty, (1.0, 1.0, 1.0, 0.90), shadow=True)
 
-            if self._hovered and not self.locked:
-                cr.save()
-                cr.set_source_rgba(1.0, 1.0, 1.0, 0.52)
-                cr.set_line_width(1.8)
-                cr.set_line_cap(1)
-                r_arc = 16.0 * s
-                cr.arc(ox + W - r_arc - 4.0, oy + H - r_arc - 4.0, r_arc, 0.10 * math.pi, 0.40 * math.pi)
-                cr.stroke()
-                cr.restore()
-
             return False
 
     GLib.set_prgname("vento-widget")

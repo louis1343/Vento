@@ -556,13 +556,16 @@
     sizeEl.textContent = formatCitySizeText(facts);
     coordsEl.textContent = `${Number(facts.latitude || 0).toFixed(2)}°, ${Number(facts.longitude || 0).toFixed(2)}°`;
 
+    const middleGrid = document.querySelector(".z3-middle-grid");
     panel.classList.remove("hidden");
     if (mode === "globe" && globeSlot) {
       if (dashSlot) dashSlot.classList.add("hidden");
+      if (middleGrid) middleGrid.classList.remove("has-sidefacts");
       if (globePlaceholder) globePlaceholder.classList.add("hidden");
       globeSlot.appendChild(panel);
     } else if (dashSlot) {
       dashSlot.classList.remove("hidden");
+      if (middleGrid) middleGrid.classList.add("has-sidefacts");
       dashSlot.appendChild(panel);
     }
   }
@@ -571,8 +574,10 @@
     const panel = document.getElementById("city-sidefacts-panel");
     const dashSlot = document.getElementById("dashboard-sidefacts-slot");
     const globePlaceholder = document.getElementById("globe-sidefacts-placeholder");
+    const middleGrid = document.querySelector(".z3-middle-grid");
     if (panel) panel.classList.add("hidden");
     if (dashSlot) dashSlot.classList.add("hidden");
+    if (middleGrid) middleGrid.classList.remove("has-sidefacts");
     if (activeView === "globe" && globePlaceholder) {
       globePlaceholder.classList.remove("hidden");
     }
@@ -965,6 +970,23 @@
   // =========================================================================
   // LIVE 24H INTERACTIVE CHARTS (#view-charts)
   // =========================================================================
+  function makeScrubChip(dotClass, label, value) {
+    const chip = document.createElement("span");
+    chip.className = "scrub-chip";
+    if (dotClass) {
+      const dot = document.createElement("span");
+      dot.className = `scrub-dot ${dotClass}`;
+      chip.appendChild(dot);
+    }
+    const lbl = document.createElement("span");
+    lbl.className = "scrub-chip-lbl";
+    lbl.textContent = label;
+    const val = document.createElement("strong");
+    val.textContent = value;
+    chip.append(lbl, val);
+    return chip;
+  }
+
   function updateChartScrubBanner(hourly, unit) {
     const banner = document.getElementById("charts-scrub-banner");
     if (!banner || !hourly || !hourly.length) return;
@@ -973,34 +995,173 @@
     const windVal = h.windDisplay ?? Math.round(h.windKmh || 0);
     const gustVal = h.gustsDisplay ?? Math.round(h.windGustsKmh || windVal);
     const windU = h.windUnit || "km/h";
-    banner.textContent =
-      `${h.time} · Temp ${h.temp}°${unit} (Feels ${h.feelsLike ?? h.temp}°${unit}) · ` +
-      `Precip ${h.precipProb ?? 0}% (${h.precipMm ?? 0} mm) · ` +
-      `Wind ${windVal} / Gusts ${gustVal} ${windU} · ` +
-      `Humidity ${h.humidity ?? 55}% · UV ${h.uvIndex ?? 0} · EAQI ${h.eaqi ?? 20} (PM2.5 ${h.pm25 ?? 6})`;
+
+    banner.replaceChildren();
+    const timePill = document.createElement("span");
+    timePill.className = "scrub-time-pill";
+    timePill.textContent = h.time;
+    banner.appendChild(timePill);
+
+    banner.appendChild(makeScrubChip("dot-temp", "Temp", `${h.temp}°${unit} (Feels ${h.feelsLike ?? h.temp}°)`));
+    banner.appendChild(makeScrubChip("dot-precip", "Precip", `${h.precipProb ?? 0}% · ${Number(h.precipMm ?? 0).toFixed(1)} mm`));
+    banner.appendChild(makeScrubChip("dot-wind", "Wind / Gusts", `${windVal} / ${gustVal} ${windU}`));
+    banner.appendChild(makeScrubChip("dot-hum", "Humidity", `${h.humidity ?? 55}%`));
+    banner.appendChild(makeScrubChip("dot-uv", "UV", `${Number(h.uvIndex ?? 0).toFixed(1)}`));
+    banner.appendChild(makeScrubChip("dot-eaqi", "EAQI", `${h.eaqi ?? 20} (PM2.5 ${h.pm25 ?? 6})`));
   }
 
-  function renderHourlyLabels(containerId, slice, formatter) {
+  function renderHourlyLabels(containerId, slice, valFormatter) {
     const row = document.getElementById(containerId);
     if (!row) return;
     row.replaceChildren();
+    const activeBucket = Math.floor(scrubHourIndex / 3) * 3;
     for (let i = 0; i < slice.length; i += 3) {
+      const h = slice[i];
       const cell = document.createElement("div");
-      cell.textContent = formatter(slice[i]);
+      cell.className = `hourly-label-cell${i === activeBucket ? " is-active" : ""}`;
+      const tEl = document.createElement("span");
+      tEl.className = "hourly-label-time";
+      tEl.textContent = h.time;
+      const vEl = document.createElement("span");
+      vEl.className = "hourly-label-val";
+      vEl.textContent = valFormatter(h);
+      cell.append(tEl, vEl);
       row.appendChild(cell);
     }
   }
 
-  function drawScrubCrosshair(svg, xPos, H) {
+  function drawHorizontalGrid(svg, opts) {
+    const { W, padLeft, padRight, padTop, plotH, leftTicks, rightTicks } = opts;
+    const x0 = padLeft;
+    const x1 = W - padRight;
+    const count = leftTicks.length;
+    for (let i = 0; i < count; i++) {
+      const frac = count === 1 ? 0 : i / (count - 1);
+      const y = padTop + frac * plotH;
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", x0.toFixed(1));
+      line.setAttribute("y1", y.toFixed(1));
+      line.setAttribute("x2", x1.toFixed(1));
+      line.setAttribute("y2", y.toFixed(1));
+      line.setAttribute("stroke", i === count - 1 ? "rgba(255, 255, 255, 0.20)" : "rgba(255, 255, 255, 0.09)");
+      line.setAttribute("stroke-width", "1");
+      if (i < count - 1) line.setAttribute("stroke-dasharray", "3 4");
+      svg.appendChild(line);
+
+      const lbl = document.createElementNS(SVG_NS, "text");
+      lbl.setAttribute("x", (x0 - 8).toFixed(1));
+      lbl.setAttribute("y", (y + 3.5).toFixed(1));
+      lbl.setAttribute("text-anchor", "end");
+      lbl.setAttribute("fill", "rgba(255, 255, 255, 0.70)");
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("font-weight", "500");
+      lbl.textContent = leftTicks[i];
+      svg.appendChild(lbl);
+
+      if (rightTicks && rightTicks[i] !== undefined) {
+        const rLbl = document.createElementNS(SVG_NS, "text");
+        rLbl.setAttribute("x", (x1 + 8).toFixed(1));
+        rLbl.setAttribute("y", (y + 3.5).toFixed(1));
+        rLbl.setAttribute("text-anchor", "start");
+        rLbl.setAttribute("fill", "rgba(125, 211, 252, 0.80)");
+        rLbl.setAttribute("font-size", "10.5");
+        rLbl.setAttribute("font-weight", "500");
+        rLbl.textContent = rightTicks[i];
+        svg.appendChild(rLbl);
+      }
+    }
+  }
+
+  function drawAreaFill(svg, pts, baselineY, gradId, topColor, bottomColor) {
+    if (!pts.length) return;
+    let defs = svg.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS(SVG_NS, "defs");
+      svg.appendChild(defs);
+    }
+    const grad = document.createElementNS(SVG_NS, "linearGradient");
+    grad.setAttribute("id", gradId);
+    grad.setAttribute("x1", "0%");
+    grad.setAttribute("y1", "0%");
+    grad.setAttribute("x2", "0%");
+    grad.setAttribute("y2", "100%");
+    const s1 = document.createElementNS(SVG_NS, "stop");
+    s1.setAttribute("offset", "0%");
+    s1.setAttribute("stop-color", topColor);
+    const s2 = document.createElementNS(SVG_NS, "stop");
+    s2.setAttribute("offset", "100%");
+    s2.setAttribute("stop-color", bottomColor);
+    grad.append(s1, s2);
+    defs.appendChild(grad);
+
+    const dLine = cubicBezierSpline(pts);
+    const last = pts[pts.length - 1];
+    const first = pts[0];
+    const area = document.createElementNS(SVG_NS, "path");
+    area.setAttribute("d", `${dLine} L ${last.x.toFixed(1)} ${baselineY.toFixed(1)} L ${first.x.toFixed(1)} ${baselineY.toFixed(1)} Z`);
+    area.setAttribute("fill", `url(#${gradId})`);
+    svg.appendChild(area);
+  }
+
+  function drawScrubCrosshair(svg, xPos, yTop, yBottom) {
     const line = document.createElementNS(SVG_NS, "line");
     line.setAttribute("x1", xPos.toFixed(1));
-    line.setAttribute("y1", "8");
+    line.setAttribute("y1", yTop.toFixed(1));
     line.setAttribute("x2", xPos.toFixed(1));
-    line.setAttribute("y2", String(H - 8));
+    line.setAttribute("y2", yBottom.toFixed(1));
     line.setAttribute("stroke", "rgba(255, 255, 255, 0.55)");
     line.setAttribute("stroke-width", "1.3");
     line.setAttribute("stroke-dasharray", "3 3");
     svg.appendChild(line);
+  }
+
+  function drawScrubCallout(svg, xPos, yTop, W, padLeft, padRight, text, accentColor) {
+    const estW = Math.max(108, text.length * 6.6 + 18);
+    const boxH = 21;
+    let bx = xPos - estW * 0.5;
+    if (bx < padLeft) bx = padLeft;
+    if (bx + estW > W - padRight) bx = W - padRight - estW;
+    const by = Math.max(2, yTop - boxH - 4);
+
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", bx.toFixed(1));
+    rect.setAttribute("y", by.toFixed(1));
+    rect.setAttribute("width", estW.toFixed(1));
+    rect.setAttribute("height", String(boxH));
+    rect.setAttribute("rx", "7");
+    rect.setAttribute("fill", "rgba(10, 14, 22, 0.90)");
+    rect.setAttribute("stroke", accentColor || "rgba(255, 255, 255, 0.35)");
+    rect.setAttribute("stroke-width", "1.1");
+    svg.appendChild(rect);
+
+    const txt = document.createElementNS(SVG_NS, "text");
+    txt.setAttribute("x", (bx + estW * 0.5).toFixed(1));
+    txt.setAttribute("y", (by + 14).toFixed(1));
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("fill", "#ffffff");
+    txt.setAttribute("font-size", "11");
+    txt.setAttribute("font-weight", "600");
+    txt.textContent = text;
+    svg.appendChild(txt);
+  }
+
+  function drawChartDot(svg, pt, strokeColor, radius = 4.5) {
+    const dot = document.createElementNS(SVG_NS, "circle");
+    dot.setAttribute("cx", pt.x.toFixed(1));
+    dot.setAttribute("cy", pt.y.toFixed(1));
+    dot.setAttribute("r", String(radius));
+    dot.setAttribute("fill", "#ffffff");
+    dot.setAttribute("stroke", strokeColor);
+    dot.setAttribute("stroke-width", "2.2");
+    svg.appendChild(dot);
+  }
+
+  function uvCategoryLabel(uv) {
+    if (uv < 3) return "Low";
+    if (uv < 6) return "Moderate";
+    if (uv < 8) return "High";
+    if (uv < 11) return "Very High";
+    return "Extreme";
   }
 
   function renderChartsView() {
@@ -1023,59 +1184,93 @@
     const windU = slice[0].windUnit || (state.settings && state.settings.wind_unit === "mph" ? "mph" : "km/h");
 
     document.getElementById("det-feels").textContent = `${cur.feelsLike}°${cur.unit}`;
-    document.getElementById("det-uv").textContent = uvMax.toFixed(1);
+    document.getElementById("det-uv").textContent = `${uvMax.toFixed(1)} (${uvCategoryLabel(uvMax)})`;
     document.getElementById("det-pressure").textContent = `${Math.round(cur.pressureHpa)} hPa`;
     document.getElementById("det-precip").textContent = `${maxPrecip}%`;
     document.getElementById("det-wind").textContent = `${wind0} / ${gust0} ${windU}`;
     document.getElementById("det-humidity").textContent = `${cur.humidity}%`;
     document.getElementById("det-visibility").textContent = `${cur.visibility} km`;
-    document.getElementById("det-aqi").textContent = `${cur.aqiScore} · ${cur.pm25} µg/m³`;
-    document.getElementById("chart-wind-legend").textContent = `Solid: Wind · Peak Markers: Gusts (${windU})`;
+    document.getElementById("det-aqi").textContent = `${cur.aqiScore} (${cur.aqiLevel || "Safe"}) · ${cur.pm25} µg/m³`;
+    document.getElementById("chart-wind-legend").textContent = `(${windU})`;
 
     updateChartScrubBanner(slice, cur.unit);
 
-    const W = 760;
-    const padX = 20;
-    const xAt = (i) => padX + (i / Math.max(1, slice.length - 1)) * (W - padX * 2);
+    const W = 960;
+    const padLeft = 52;
+    const padRight = 46;
+    const xAt = (i) => padLeft + (i / Math.max(1, slice.length - 1)) * (W - padLeft - padRight);
+    const activeH = slice[scrubHourIndex];
 
     // Chart 1: Temperature, Feels-Like & Precipitation
     {
       const svg = document.getElementById("chart-temp-precip-svg");
       svg.replaceChildren();
-      const H = 170;
-      const vals = slice.flatMap((h) => [Number(h.temp), Number(h.feelsLike ?? h.temp)]);
-      const minV = Math.min(...vals) - 2;
-      const maxV = Math.max(...vals) + 2;
-      const span = Math.max(1, maxV - minV);
+      const H = 195;
+      const padTop = 28;
+      const padBottom = 14;
+      const plotH = H - padTop - padBottom;
+      const baseY = padTop + plotH;
+
+      const temps = slice.map((h) => Number(h.temp));
+      const allVals = slice.flatMap((h) => [Number(h.temp), Number(h.feelsLike ?? h.temp)]);
+      const rawMin = Math.floor(Math.min(...allVals) - 1);
+      const rawMax = Math.ceil(Math.max(...allVals) + 1);
+      const minV = rawMin;
+      const maxV = Math.max(rawMin + 4, rawMax);
+      const span = maxV - minV;
+
+      const tSummary = document.getElementById("chart-temp-summary");
+      if (tSummary) {
+        tSummary.textContent = `Range ${Math.min(...temps)}° – ${Math.max(...temps)}°${cur.unit} · Peak Precip ${maxPrecip}%`;
+      }
+
+      const tempTicks = [
+        `${Math.round(maxV)}°`,
+        `${Math.round(minV + span * 0.67)}°`,
+        `${Math.round(minV + span * 0.33)}°`,
+        `${Math.round(minV)}°`,
+      ];
+      drawHorizontalGrid(svg, {
+        W,
+        padLeft,
+        padRight,
+        padTop,
+        plotH,
+        leftTicks: tempTicks,
+        rightTicks: ["100%", "67%", "33%", "0%"],
+      });
 
       // Precipitation probability bars
       for (let i = 0; i < slice.length; i++) {
         const prob = Math.max(0, Math.min(100, Number(slice[i].precipProb || 0)));
-        const barH = (prob / 100) * 52;
+        if (prob <= 0) continue;
+        const barH = (prob / 100) * plotH;
         const rect = document.createElementNS(SVG_NS, "rect");
-        rect.setAttribute("x", (xAt(i) - 6).toFixed(1));
-        rect.setAttribute("y", (H - 16 - barH).toFixed(1));
-        rect.setAttribute("width", "12");
+        rect.setAttribute("x", (xAt(i) - 8).toFixed(1));
+        rect.setAttribute("y", (baseY - barH).toFixed(1));
+        rect.setAttribute("width", "16");
         rect.setAttribute("height", barH.toFixed(1));
         rect.setAttribute("rx", "3");
-        rect.setAttribute("fill", "rgba(56, 189, 248, 0.34)");
+        rect.setAttribute("fill", i === scrubHourIndex ? "rgba(56, 189, 248, 0.56)" : "rgba(56, 189, 248, 0.28)");
         svg.appendChild(rect);
       }
 
       const tempPts = slice.map((h, i) => ({
         x: xAt(i),
-        y: H - 28 - ((Number(h.temp) - minV) / span) * 112,
+        y: baseY - ((Number(h.temp) - minV) / span) * plotH,
       }));
       const feelsPts = slice.map((h, i) => ({
         x: xAt(i),
-        y: H - 28 - ((Number(h.feelsLike ?? h.temp) - minV) / span) * 112,
+        y: baseY - ((Number(h.feelsLike ?? h.temp) - minV) / span) * plotH,
       }));
+
+      drawAreaFill(svg, tempPts, baseY, "tempAreaGrad", "rgba(251, 191, 36, 0.24)", "rgba(251, 191, 36, 0.01)");
 
       const feelsPath = document.createElementNS(SVG_NS, "path");
       feelsPath.setAttribute("d", cubicBezierSpline(feelsPts));
       feelsPath.setAttribute("fill", "none");
-      feelsPath.setAttribute("stroke", "rgba(224, 242, 254, 0.65)");
-      feelsPath.setAttribute("stroke-width", "1.8");
+      feelsPath.setAttribute("stroke", "rgba(224, 242, 254, 0.78)");
+      feelsPath.setAttribute("stroke-width", "1.9");
       feelsPath.setAttribute("stroke-dasharray", "5 4");
       svg.appendChild(feelsPath);
 
@@ -1083,48 +1278,80 @@
       tempPath.setAttribute("d", cubicBezierSpline(tempPts));
       tempPath.setAttribute("fill", "none");
       tempPath.setAttribute("stroke", "#fbbf24");
-      tempPath.setAttribute("stroke-width", "2.6");
+      tempPath.setAttribute("stroke-width", "2.8");
       svg.appendChild(tempPath);
 
-      drawScrubCrosshair(svg, xAt(scrubHourIndex), H);
-      const activePt = tempPts[scrubHourIndex];
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", activePt.x.toFixed(1));
-      dot.setAttribute("cy", activePt.y.toFixed(1));
-      dot.setAttribute("r", "4.5");
-      dot.setAttribute("fill", "#ffffff");
-      dot.setAttribute("stroke", "#fbbf24");
-      dot.setAttribute("stroke-width", "2");
-      svg.appendChild(dot);
+      drawScrubCrosshair(svg, xAt(scrubHourIndex), padTop, baseY);
+      drawChartDot(svg, feelsPts[scrubHourIndex], "#bae6fd", 3.6);
+      drawChartDot(svg, tempPts[scrubHourIndex], "#fbbf24", 4.8);
+      drawScrubCallout(
+        svg,
+        xAt(scrubHourIndex),
+        padTop,
+        W,
+        padLeft,
+        padRight,
+        `${activeH.time} · ${activeH.temp}°${cur.unit} (Feels ${activeH.feelsLike ?? activeH.temp}°) · ${activeH.precipProb ?? 0}% precip`,
+        "rgba(251, 191, 36, 0.72)",
+      );
 
-      renderHourlyLabels("chart-temp-labels", slice, (h) => `${h.time} · ${h.temp}°`);
+      renderHourlyLabels("chart-temp-labels", slice, (h) => `${h.temp}° · ${h.precipProb ?? 0}%`);
     }
 
     // Chart 2: 24h Wind Speed & Gusts
     {
       const svg = document.getElementById("chart-wind-svg");
       svg.replaceChildren();
-      const H = 155;
+      const H = 185;
+      const padTop = 28;
+      const padBottom = 14;
+      const plotH = H - padTop - padBottom;
+      const baseY = padTop + plotH;
+
       const winds = slice.map((h) => Number(h.windDisplay ?? h.windKmh ?? 0));
       const gusts = slice.map((h) => Number(h.gustsDisplay ?? h.windGustsKmh ?? h.windKmh ?? 0));
-      const maxW = Math.max(10, ...winds, ...gusts) * 1.15;
+      const rawMaxW = Math.max(10, ...winds, ...gusts);
+      const stepW = rawMaxW <= 20 ? 5 : rawMaxW <= 50 ? 10 : 20;
+      const maxW = Math.ceil((rawMaxW * 1.12) / stepW) * stepW;
 
-      const windPts = winds.map((w, i) => ({ x: xAt(i), y: H - 20 - (w / maxW) * 112 }));
-      const gustPts = gusts.map((g, i) => ({ x: xAt(i), y: H - 20 - (g / maxW) * 112 }));
+      const wSummary = document.getElementById("chart-wind-summary");
+      if (wSummary) {
+        wSummary.textContent = `Peak Wind ${Math.round(Math.max(...winds))} · Max Gust ${Math.round(Math.max(...gusts))} ${windU}`;
+      }
+
+      const windTicks = [
+        `${Math.round(maxW)}`,
+        `${Math.round(maxW * 0.67)}`,
+        `${Math.round(maxW * 0.33)}`,
+        "0",
+      ];
+      drawHorizontalGrid(svg, {
+        W,
+        padLeft,
+        padRight,
+        padTop,
+        plotH,
+        leftTicks: windTicks,
+      });
+
+      const windPts = winds.map((w, i) => ({ x: xAt(i), y: baseY - (w / maxW) * plotH }));
+      const gustPts = gusts.map((g, i) => ({ x: xAt(i), y: baseY - (g / maxW) * plotH }));
+
+      drawAreaFill(svg, windPts, baseY, "windAreaGrad", "rgba(56, 189, 248, 0.24)", "rgba(56, 189, 248, 0.01)");
 
       const gPath = document.createElementNS(SVG_NS, "path");
       gPath.setAttribute("d", cubicBezierSpline(gustPts));
       gPath.setAttribute("fill", "none");
-      gPath.setAttribute("stroke", "rgba(249, 115, 22, 0.78)");
-      gPath.setAttribute("stroke-width", "2.0");
-      gPath.setAttribute("stroke-dasharray", "4 4");
+      gPath.setAttribute("stroke", "rgba(251, 146, 60, 0.88)");
+      gPath.setAttribute("stroke-width", "2.1");
+      gPath.setAttribute("stroke-dasharray", "5 4");
       svg.appendChild(gPath);
 
       const wPath = document.createElementNS(SVG_NS, "path");
       wPath.setAttribute("d", cubicBezierSpline(windPts));
       wPath.setAttribute("fill", "none");
       wPath.setAttribute("stroke", "#38bdf8");
-      wPath.setAttribute("stroke-width", "2.6");
+      wPath.setAttribute("stroke-width", "2.8");
       svg.appendChild(wPath);
 
       for (let i = 0; i < gustPts.length; i += 3) {
@@ -1136,64 +1363,131 @@
         svg.appendChild(peak);
       }
 
-      drawScrubCrosshair(svg, xAt(scrubHourIndex), H);
-      const activePt = windPts[scrubHourIndex];
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", activePt.x.toFixed(1));
-      dot.setAttribute("cy", activePt.y.toFixed(1));
-      dot.setAttribute("r", "4.5");
-      dot.setAttribute("fill", "#ffffff");
-      dot.setAttribute("stroke", "#38bdf8");
-      dot.setAttribute("stroke-width", "2");
-      svg.appendChild(dot);
+      drawScrubCrosshair(svg, xAt(scrubHourIndex), padTop, baseY);
+      drawChartDot(svg, gustPts[scrubHourIndex], "#fb923c", 3.8);
+      drawChartDot(svg, windPts[scrubHourIndex], "#38bdf8", 4.8);
+      const aWind = activeH.windDisplay ?? Math.round(activeH.windKmh || 0);
+      const aGust = activeH.gustsDisplay ?? Math.round(activeH.windGustsKmh || aWind);
+      drawScrubCallout(
+        svg,
+        xAt(scrubHourIndex),
+        padTop,
+        W,
+        padLeft,
+        padRight,
+        `${activeH.time} · Wind ${aWind} · Gusts ${aGust} ${windU}`,
+        "rgba(56, 189, 248, 0.72)",
+      );
 
-      renderHourlyLabels("chart-wind-labels", slice, (h) => `${h.time} · ${h.windDisplay ?? Math.round(h.windKmh || 0)} ${windU}`);
+      renderHourlyLabels("chart-wind-labels", slice, (h) => `${h.windDisplay ?? Math.round(h.windKmh || 0)} ${windU}`);
     }
 
     // Chart 3: 24h Humidity, UV Index & Air Quality (EAQI)
     {
       const svg = document.getElementById("chart-env-svg");
       svg.replaceChildren();
-      const H = 155;
+      const H = 185;
+      const padTop = 28;
+      const padBottom = 14;
+      const plotH = H - padTop - padBottom;
+      const baseY = padTop + plotH;
+
+      const avgHum = Math.round(slice.reduce((acc, h) => acc + Number(h.humidity || 0), 0) / slice.length);
+      const maxEaqi = Math.round(Math.max(...slice.map((h) => Number(h.eaqi || 0))));
+      const eSummary = document.getElementById("chart-env-summary");
+      if (eSummary) {
+        if (activeEnvSeries === "humidity") {
+          eSummary.textContent = `Avg Humidity ${avgHum}% (Scale: 0–100%)`;
+        } else if (activeEnvSeries === "uv") {
+          eSummary.textContent = `Peak UV ${uvMax.toFixed(1)} · ${uvCategoryLabel(uvMax)} (Scale: 0–12)`;
+        } else if (activeEnvSeries === "eaqi") {
+          eSummary.textContent = `Peak EAQI ${maxEaqi} (Scale: 0–120)`;
+        } else {
+          eSummary.textContent = `Avg Hum ${avgHum}% · Peak UV ${uvMax.toFixed(1)} · Peak EAQI ${maxEaqi}`;
+        }
+      }
+
+      const envTicks =
+        activeEnvSeries === "uv"
+          ? ["12", "8", "4", "0"]
+          : activeEnvSeries === "eaqi"
+            ? ["120", "80", "40", "0"]
+            : ["100%", "67%", "33%", "0%"];
+      drawHorizontalGrid(svg, {
+        W,
+        padLeft,
+        padRight,
+        padTop,
+        plotH,
+        leftTicks: envTicks,
+      });
 
       const humPts = slice.map((h, i) => ({
         x: xAt(i),
-        y: H - 20 - (Math.max(0, Math.min(100, Number(h.humidity || 0))) / 100) * 112,
+        y: baseY - (Math.max(0, Math.min(100, Number(h.humidity || 0))) / 100) * plotH,
       }));
       const uvPts = slice.map((h, i) => ({
         x: xAt(i),
-        y: H - 20 - (Math.min(12, Math.max(0, Number(h.uvIndex || 0))) / 12) * 112,
+        y: baseY - (Math.min(12, Math.max(0, Number(h.uvIndex || 0))) / 12) * plotH,
       }));
       const eaqiPts = slice.map((h, i) => ({
         x: xAt(i),
-        y: H - 20 - (Math.min(120, Math.max(0, Number(h.eaqi || 0))) / 120) * 112,
+        y: baseY - (Math.min(120, Math.max(0, Number(h.eaqi || 0))) / 120) * plotH,
       }));
+
+      const showHum = activeEnvSeries === "all" || activeEnvSeries === "humidity";
+      const showUv = activeEnvSeries === "all" || activeEnvSeries === "uv";
+      const showEaqi = activeEnvSeries === "all" || activeEnvSeries === "eaqi";
+
+      if (activeEnvSeries === "humidity") {
+        drawAreaFill(svg, humPts, baseY, "envAreaGrad", "rgba(52, 211, 153, 0.24)", "rgba(52, 211, 153, 0.01)");
+      } else if (activeEnvSeries === "uv") {
+        drawAreaFill(svg, uvPts, baseY, "envAreaGrad", "rgba(250, 204, 21, 0.24)", "rgba(250, 204, 21, 0.01)");
+      } else if (activeEnvSeries === "eaqi") {
+        drawAreaFill(svg, eaqiPts, baseY, "envAreaGrad", "rgba(248, 113, 113, 0.24)", "rgba(248, 113, 113, 0.01)");
+      }
 
       const drawSeries = (pts, stroke, visible) => {
         const p = document.createElementNS(SVG_NS, "path");
         p.setAttribute("d", cubicBezierSpline(pts));
         p.setAttribute("fill", "none");
         p.setAttribute("stroke", stroke);
-        p.setAttribute("stroke-width", visible ? "2.4" : "1.1");
-        p.setAttribute("stroke-opacity", visible ? "1" : "0.22");
+        p.setAttribute("stroke-width", visible ? "2.6" : "1.1");
+        p.setAttribute("stroke-opacity", visible ? "1" : "0.18");
         svg.appendChild(p);
       };
 
-      drawSeries(humPts, "#34d399", activeEnvSeries === "all" || activeEnvSeries === "humidity");
-      drawSeries(uvPts, "#facc15", activeEnvSeries === "all" || activeEnvSeries === "uv");
-      drawSeries(eaqiPts, "#f87171", activeEnvSeries === "all" || activeEnvSeries === "eaqi");
+      drawSeries(humPts, "#34d399", showHum);
+      drawSeries(uvPts, "#facc15", showUv);
+      drawSeries(eaqiPts, "#f87171", showEaqi);
 
-      drawScrubCrosshair(svg, xAt(scrubHourIndex), H);
-      const focusPts = activeEnvSeries === "uv" ? uvPts : activeEnvSeries === "eaqi" ? eaqiPts : humPts;
-      const activePt = focusPts[scrubHourIndex];
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", activePt.x.toFixed(1));
-      dot.setAttribute("cy", activePt.y.toFixed(1));
-      dot.setAttribute("r", "4.5");
-      dot.setAttribute("fill", "#ffffff");
-      svg.appendChild(dot);
+      drawScrubCrosshair(svg, xAt(scrubHourIndex), padTop, baseY);
+      if (showHum) drawChartDot(svg, humPts[scrubHourIndex], "#34d399", activeEnvSeries === "humidity" ? 4.8 : 3.8);
+      if (showUv) drawChartDot(svg, uvPts[scrubHourIndex], "#facc15", activeEnvSeries === "uv" ? 4.8 : 3.8);
+      if (showEaqi) drawChartDot(svg, eaqiPts[scrubHourIndex], "#f87171", activeEnvSeries === "eaqi" ? 4.8 : 3.8);
 
-      renderHourlyLabels("chart-env-labels", slice, (h) => `${h.time} · ${h.humidity ?? 55}%`);
+      const envCalloutText =
+        activeEnvSeries === "humidity"
+          ? `${activeH.time} · Humidity ${activeH.humidity ?? 55}%`
+          : activeEnvSeries === "uv"
+            ? `${activeH.time} · UV ${Number(activeH.uvIndex ?? 0).toFixed(1)} (${uvCategoryLabel(Number(activeH.uvIndex ?? 0))})`
+            : activeEnvSeries === "eaqi"
+              ? `${activeH.time} · EAQI ${activeH.eaqi ?? 20} (PM2.5 ${activeH.pm25 ?? 6})`
+              : `${activeH.time} · Hum ${activeH.humidity ?? 55}% · UV ${Number(activeH.uvIndex ?? 0).toFixed(1)} · EAQI ${activeH.eaqi ?? 20}`;
+      const envAccent =
+        activeEnvSeries === "uv"
+          ? "rgba(250, 204, 21, 0.72)"
+          : activeEnvSeries === "eaqi"
+            ? "rgba(248, 113, 113, 0.72)"
+            : "rgba(52, 211, 153, 0.72)";
+      drawScrubCallout(svg, xAt(scrubHourIndex), padTop, W, padLeft, padRight, envCalloutText, envAccent);
+
+      renderHourlyLabels("chart-env-labels", slice, (h) => {
+        if (activeEnvSeries === "uv") return `UV ${Number(h.uvIndex ?? 0).toFixed(1)}`;
+        if (activeEnvSeries === "eaqi") return `EAQI ${h.eaqi ?? 20}`;
+        if (activeEnvSeries === "humidity") return `${h.humidity ?? 55}%`;
+        return `${h.humidity ?? 55}% · UV ${Math.round(Number(h.uvIndex ?? 0))}`;
+      });
     }
   }
 
@@ -2132,7 +2426,9 @@
       svg.addEventListener("mousemove", (e) => {
         if (!state || !state.hourly || !state.hourly.length) return;
         const rect = svg.getBoundingClientRect();
-        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const plotStart = rect.width * (52 / 960);
+        const plotWidth = Math.max(1, rect.width * ((960 - 52 - 46) / 960));
+        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - plotStart) / plotWidth));
         const count = Math.min(24, state.hourly.length);
         const nextIdx = Math.round(rel * (count - 1));
         if (nextIdx !== scrubHourIndex) {
