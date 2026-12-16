@@ -114,4 +114,4 @@ To remove everything cleanly later:
 This is a personal vibecoded project, so there might still be a few quirks here and there! If you run into a bug, have a tip, or want to suggest a feature:
 
 * Open an Issue or Pull Request right here on GitHub.
-* Or reach out to me on GitHub: [@louis1343](https://github.com/louis1343).
+* Or reach out to me on GitHub: [@Ambitious_Risk_217](https://github.com/louis1343).
