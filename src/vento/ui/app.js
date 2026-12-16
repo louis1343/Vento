@@ -21,6 +21,8 @@
   let showCondensation = true;
   let dayResetTimer = null;
   let activeSideFacts = null;
+  let sideFactsPhotoReqId = 0;
+  const countryPhotoCache = new Map();
 
   // Corner World Map interactive state
   let mapZoom = 1.0;
@@ -543,18 +545,69 @@
 
     const img = document.getElementById("sidefacts-img");
     const srcCap = document.getElementById("sidefacts-source");
+    const countryPill = document.getElementById("sidefacts-country-pill");
     const nameEl = document.getElementById("sidefacts-name");
     const ccEl = document.getElementById("sidefacts-country-continent");
     const sizeEl = document.getElementById("sidefacts-size");
     const coordsEl = document.getElementById("sidefacts-coords");
 
-    img.src = facts.picture_asset || "assets/cities/europe_rhine.svg";
-    img.alt = `${facts.name} illustration`;
-    srcCap.textContent = facts.picture_source || "Vento Architectural Vector Collection (CC0 1.0 Public Domain)";
+    const fallbackAsset = facts.picture_asset || "assets/cities/europe_rhine.svg";
+    const fallbackSource = facts.picture_source || "Vento Architectural Vector Collection (CC0 1.0 Public Domain)";
+    const photoKey = (facts.country || facts.name || "").trim().toLowerCase();
+
+    if (countryPill) {
+      countryPill.textContent = facts.country || facts.continent || "Global";
+    }
     nameEl.textContent = facts.name || "Selected Location";
     ccEl.textContent = [facts.country, facts.continent].filter(Boolean).join(" · ") || "Global Location";
     sizeEl.textContent = formatCitySizeText(facts);
     coordsEl.textContent = `${Number(facts.latitude || 0).toFixed(2)}°, ${Number(facts.longitude || 0).toFixed(2)}°`;
+
+    const reqId = ++sideFactsPhotoReqId;
+    if (photoKey && countryPhotoCache.has(photoKey)) {
+      const cached = countryPhotoCache.get(photoKey);
+      img.classList.remove("photo-loading");
+      if (cached && cached.dataUrl) {
+        img.src = cached.dataUrl;
+        img.alt = `${facts.country || facts.name} photograph`;
+        srcCap.textContent = cached.source || `Wikimedia Commons · ${facts.country || facts.name}`;
+      } else {
+        img.src = fallbackAsset;
+        img.alt = `${facts.name} illustration`;
+        srcCap.textContent = fallbackSource;
+      }
+    } else {
+      img.src = fallbackAsset;
+      img.alt = `${facts.name} illustration`;
+      srcCap.textContent = facts.country ? `Loading photo of ${facts.country}…` : fallbackSource;
+      img.classList.add("photo-loading");
+
+      if (photoKey) {
+        callIpc("get_country_photo", {
+          country: facts.country || "",
+          city: facts.name || "",
+        })
+          .then((photo) => {
+            countryPhotoCache.set(photoKey, photo || null);
+            if (reqId !== sideFactsPhotoReqId) return;
+            img.classList.remove("photo-loading");
+            if (photo && photo.dataUrl) {
+              img.src = photo.dataUrl;
+              img.alt = `${facts.country || facts.name} photograph`;
+              srcCap.textContent = photo.source || `Wikimedia Commons · ${facts.country || facts.name}`;
+            } else {
+              srcCap.textContent = fallbackSource;
+            }
+          })
+          .catch(() => {
+            if (reqId !== sideFactsPhotoReqId) return;
+            img.classList.remove("photo-loading");
+            srcCap.textContent = fallbackSource;
+          });
+      } else {
+        img.classList.remove("photo-loading");
+      }
+    }
 
     const middleGrid = document.querySelector(".z3-middle-grid");
     panel.classList.remove("hidden");

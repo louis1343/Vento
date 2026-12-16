@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __app_id__, __version__
+from .country_photos import fetch_country_photo
 from .engine import WeatherEngine
 from .secrets import default_vault_dir
 from .security import (
@@ -168,6 +169,11 @@ def dispatch_ipc_action(engine: WeatherEngine, action: str, payload: dict[str, A
         if action == "launch_desktop_widget":
             _ensure_widget_process_running()
             return {"ok": True, "data": engine.get_dashboard_state(force_refresh=False)}
+
+        if action == "get_country_photo":
+            country = str(payload.get("country") or "")
+            city = str(payload.get("city") or "")
+            return {"ok": True, "data": fetch_country_photo(country=country, city=city)}
 
         raise SecurityViolationError(f"Unknown IPC action: {sanitize_text(action, max_len=64)}")
     except Exception as exc:

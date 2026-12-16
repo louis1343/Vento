@@ -640,25 +640,38 @@
     </main>
   </div>
 
-  <!-- SHARED CITY SIDE-FACTS PANEL (Moved dynamically between Dashboard overlay slot & 3D Globe docked slot) -->
+  <!-- SHARED CITY SIDE-FACTS PANEL (Moved dynamically between Dashboard docked slot & 3D Globe docked slot) -->
   <article id="city-sidefacts-panel" class="city-sidefacts-card liquid-glass-dark hidden" aria-label="City Side-Facts">
-    <div class="sidefacts-top">
-      <span class="sidefacts-badge">City Side-Facts</span>
-      <button id="btn-sidefacts-close" class="circle-action-btn liquid-glass small-circle" title="Close Side-Facts" aria-label="Close City Side-Facts">✕</button>
-    </div>
     <figure class="sidefacts-figure">
-      <img id="sidefacts-img" src="assets/cities/europe_rhine.svg" alt="City landmark illustration" />
-      <figcaption id="sidefacts-source" class="sidefacts-source">Vento Architectural Vector Collection (CC0 1.0 Public Domain)</figcaption>
+      <div class="sidefacts-hero-wrap">
+        <img id="sidefacts-img" src="assets/cities/europe_rhine.svg" alt="Country photograph" />
+        <div class="sidefacts-hero-scrim" aria-hidden="true"></div>
+        <div class="sidefacts-hero-top">
+          <span id="sidefacts-country-pill" class="sidefacts-country-pill">Germany</span>
+          <button id="btn-sidefacts-close" class="circle-action-btn liquid-glass small-circle" title="Close Side-Facts" aria-label="Close City Side-Facts">✕</button>
+        </div>
+        <div class="sidefacts-hero-overlay">
+          <h3 id="sidefacts-name">Düsseldorf</h3>
+          <p id="sidefacts-country-continent" class="sidefacts-sub">Germany · Europe</p>
+        </div>
+      </div>
+      <figcaption id="sidefacts-source" class="sidefacts-source">Wikimedia Commons · Real Country Photography</figcaption>
     </figure>
-    <div class="sidefacts-meta">
-      <h3 id="sidefacts-name">Düsseldorf</h3>
-      <p id="sidefacts-country-continent" class="sidefacts-sub">Germany · Europe</p>
-      <p id="sidefacts-size" class="sidefacts-size tnum">Area: 217.4 km² · Population: 629,047</p>
-      <p id="sidefacts-coords" class="sidefacts-coords tnum">51.23°, 6.78°</p>
-    </div>
-    <div class="sidefacts-actions">
-      <button id="btn-sidefacts-save" class="s-btn primary">Save City</button>
-      <button id="btn-sidefacts-pin" class="s-btn">Pin to Widget</button>
+    <div class="sidefacts-body">
+      <div class="sidefacts-stats-grid">
+        <div class="sidefacts-stat-tile">
+          <span class="sf-stat-lbl">Area &amp; Population</span>
+          <p id="sidefacts-size" class="sidefacts-size tnum">217.4 km² · 629,047</p>
+        </div>
+        <div class="sidefacts-stat-tile">
+          <span class="sf-stat-lbl">Coordinates</span>
+          <p id="sidefacts-coords" class="sidefacts-coords tnum">51.23°, 6.78°</p>
+        </div>
+      </div>
+      <div class="sidefacts-actions">
+        <button id="btn-sidefacts-save" class="s-btn primary">Save City</button>
+        <button id="btn-sidefacts-pin" class="s-btn">Pin to Widget</button>
+      </div>
     </div>
   </article>
 
