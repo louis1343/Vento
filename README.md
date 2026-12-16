@@ -124,4 +124,4 @@ To remove everything cleanly later:
 This is a personal vibecoded project, so there might still be a few quirks here and there! If you run into a bug, have a tip, or want to suggest a feature:
 
 * Open an Issue or Pull Request right here on GitHub.
-* Or reach out to me on GitHub: [@Ambitious_Risk_217](https://github.com/louis1343).
+* Or reach out to me via my Reddit Post: [@Ambitious_Risk_217](https://www.reddit.com/r/linuxapps/comments/1ymjh1f/i_vibecoded_a_glass_weather_app_and_desktop/).
