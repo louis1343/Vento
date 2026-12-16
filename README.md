@@ -22,6 +22,8 @@ You can explore weather data across **54 built in cities** spanning all 6 contin
 
 ![Vento City Side Facts and Atmospheric Backdrop](assets/screenshots/dashboard_city_facts.jpg)
 
+![Vento Interactive 3D Globe](assets/screenshots/globe_3d.jpg)
+
 Here is the data Vento shows you:
 
 * **Current weather & 7 day forecast:** Temperature (`°C` or `°F`), feels like temperature, daily highs and lows, condition summaries, and a 7 day forecast curve.
